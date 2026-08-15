@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trade Operations</title>
+  <style>
+    :root { --ink:#16233d; --muted:#63718c; --line:#dce4f1; --surface:#fff; --blue:#3867d6; --blue-soft:#edf3ff; --green:#08775f; --green-soft:#e6f7f1; --amber:#985a00; --amber-soft:#fff3dd; --red:#b32c42; --red-soft:#ffedf0; }
+    * { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; color:var(--ink); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; background:radial-gradient(circle at 8% 4%,#dce9ff,transparent 27rem),radial-gradient(circle at 92% 82%,#d7f4e9,transparent 25rem),#f6f8fc; }
+    main { width:min(1140px,calc(100% - 36px)); margin:auto; padding:60px 0; }
+    header { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-bottom:30px; }
+    .eyebrow { margin:0 0 10px; color:var(--blue); font-size:.76rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(2rem,4vw,3.35rem); line-height:1.05; letter-spacing:-.055em; }
+    .intro { max-width:610px; margin:15px 0 0; color:var(--muted); font-size:1rem; }
+    .admin { color:var(--blue); font-weight:750; text-decoration:none; white-space:nowrap; padding:10px 14px; border:1px solid #b9caf1; border-radius:10px; background:#fff; }
+    .notice { display:flex; gap:13px; align-items:flex-start; margin:0 0 26px; padding:16px 18px; border:1px solid; border-radius:14px; }
+    .notice strong { display:block; margin-bottom:2px; }.notice p { margin:0; color:var(--muted); }.notice.ok { background:var(--green-soft); border-color:#b8e7d9; }.notice.lock { background:var(--amber-soft); border-color:#f1d499; }.notice.result-ok { background:var(--green-soft); border-color:#b8e7d9; }.notice.result-error { background:var(--red-soft); border-color:#f1bbc5; }
+    .dot { flex:0 0 auto; width:10px; height:10px; margin-top:6px; border-radius:50%; background:var(--green); }.lock .dot { background:var(--amber); }.result-error .dot { background:var(--red); }
+    .section-head { display:flex; justify-content:space-between; align-items:baseline; margin:31px 0 13px; }.section-head h2 { margin:0; font-size:1.15rem; letter-spacing:-.02em; }.section-head span { color:var(--muted); font-size:.85rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(245px,1fr)); gap:15px; }
+    .card { display:flex; flex-direction:column; min-height:197px; padding:20px; border:1px solid var(--line); border-radius:17px; background:rgba(255,255,255,.88); box-shadow:0 10px 28px rgba(25,48,96,.06); }.card h3 { margin:0; font-size:1.04rem; letter-spacing:-.02em; }.card p { flex:1; margin:8px 0 19px; color:var(--muted); font-size:.9rem; }
+    button { width:100%; border:0; border-radius:10px; padding:11px 14px; color:#fff; background:var(--blue); font:inherit; font-weight:800; cursor:pointer; transition:transform .15s,filter .15s; } button:hover { transform:translateY(-2px); filter:brightness(.96); } button:disabled { color:#89714c; background:#f6e8cc; cursor:not-allowed; transform:none; }
+    .output { margin-top:14px; padding:16px; overflow:auto; max-height:380px; border:1px solid var(--line); border-radius:12px; background:#10192c; color:#e6edff; font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; }
+    .note { margin-top:23px; color:var(--muted); font-size:.83rem; }
+    @media (max-width:620px) { main { width:min(100% - 24px,1140px); padding:36px 0; } header { flex-direction:column; }.admin { align-self:flex-start; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><p class="eyebrow">Postgres job control</p><h1>Trade Operations</h1><p class="intro">Run approved data-update jobs and immediately see whether each job completed or why it failed.</p></div>
+      <a class="admin" href="/admin/">Django Admin</a>
+    </header>
+
+    <section class="notice {% if config.blocked %}lock{% else %}ok{% endif %}">
+      <span class="dot" aria-hidden="true"></span>
+      <div><strong>{% if config.blocked %}Script runs are temporarily locked{% else %}Scripts are ready to run{% endif %}</strong><p>{{ config.reason }}{% if config.modified %} Last modified: {{ config.modified|date:"d M Y, H:i" }}.{% endif %}</p></div>
+    </section>
+
+    {% if result %}
+      <section class="notice {% if result.success %}result-ok{% else %}result-error{% endif %}">
+        <span class="dot" aria-hidden="true"></span>
+        <div><strong>{{ result.title }} — {% if result.success %}Success{% else %}Failed{% endif %}{% if result.code != None %} (return code {{ result.code }}){% endif %}</strong><p>{{ result.message }}</p>{% if result.output %}<pre class="output">{{ result.output }}</pre>{% endif %}</div>
+      </section>
+    {% endif %}
+
+    <div class="section-head"><h2>Update jobs</h2><span>{{ scripts|length }} approved scripts</span></div>
+    <section class="grid" aria-label="Python update jobs">
+      {% for key, script in scripts.items %}
+        <article class="card">
+          <div><h3>{{ script.title }}</h3><p>{{ script.description }}</p></div>
+          <form method="post" action="{% url 'run_script' key %}">{% csrf_token %}<button type="submit" {% if config.blocked %}disabled title="{{ config.reason }}"{% endif %}>{% if config.blocked %}Locked for config review{% else %}Run job{% endif %}</button></form>
+        </article>
+      {% endfor %}
+    </section>
+    <p class="note">Jobs run one at a time in the web request and can run for up to 60 minutes. The screen displays the return code and the final output from the script.</p>
+  </main>
+</body>
+</html>

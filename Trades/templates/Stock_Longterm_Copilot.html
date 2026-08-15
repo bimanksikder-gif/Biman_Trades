@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock Longterm Data</title>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+</head>
+<body>
+    <h1>Stock Longterm Data</h1>
+
+    <!-- Numeric filter inputs -->
+    <div>
+        <label>Monthly RSI</label>
+        <input type="number" id="minPrice" placeholder="Min">
+        <input type="number" id="maxPrice" placeholder="Max">
+        <button id="resetPrice">Reset</button>
+		<br>
+	<!-- Weekly RSI filter -->
+		<label>Weekly RSI:</label>
+		<input type="number" id="minWeeklyRSI" placeholder="Min">
+		<input type="number" id="maxWeeklyRSI" placeholder="Max">
+		<button id="resetWeeklyRSI">Reset</button>
+		<br>
+
+		<!-- Daily RSI filter -->
+		<label>Daily RSI:</label>
+		<input type="number" id="minDailyRSI" placeholder="Min">
+		<input type="number" id="maxDailyRSI" placeholder="Max">
+		<button id="resetDailyRSI">Reset</button>
+		<br>
+		
+		<!-- Tag1 filter (categorical) -->
+		<label>Tag1:</label>
+		<select id="tag1Filter">
+			<option value="">All</option>
+			<option value="NIFTY50">NIFTY50</option>
+			<option value="NIFTY100">NIFTY100</option>
+			<option value="NIFTY_Next_100">NIFTY_Next_100</option>
+		</select>
+		<button id="resetTag1">Reset</button>
+		<br>
+		
+		<!-- Weekly Volume vs MA -->
+		<label>Weekly Volume > Weekly Volume MA</label>
+		<input type="checkbox" id="volumeGreater">
+		<button id="resetVolume">Reset</button>
+		<br>
+		
+		<!-- Weekly EMA comparison -->
+		<label>Weekly EMA 5 > Weekly EMA 21</label>
+		<input type="checkbox" id="emaGreater">
+		<button id="resetEMA">Reset</button>
+		<br>
+    </div>
+
+    <table id="stockTable" class="display" style="width:100%">
+        <thead>
+            <tr>
+                {% for col in columns %}
+                    <th>{{ col }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+			{% load dict_extras %}
+            {% for row in data %}
+                <tr>
+                    {% for col in columns %}
+                        <td>{{ row|get_item:col }}</td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        $(document).ready(function() {
+            var table = $('#stockTable').DataTable({
+							lengthMenu: [ [50, 100, 200, 250, -1], [50, 100, 200, 250, "All"] ]
+}						);
+
+            // Custom filter for numeric ranges (example: "price" column index)
+            $.fn.dataTable.ext.search.push(
+                function(settings, data, dataIndex) {
+                    var min = parseFloat($('#minPrice').val(), 10);
+                    var max = parseFloat($('#maxPrice').val(), 10);
+                    var price = parseFloat(data[3]) || 0; // assuming "price" is column index 2
+
+                    if ((isNaN(min) && isNaN(max)) ||
+                        (isNaN(min) && price <= max) ||
+                        (min <= price && isNaN(max)) ||
+                        (min <= price && price <= max)) {
+                        return true;
+                    }
+                    return false;
+                }
+            );
+			
+			// Weekly RSI filter
+			$.fn.dataTable.ext.search.push(function(settings, data) {
+				var min = parseFloat($('#minWeeklyRSI').val());
+				var max = parseFloat($('#maxWeeklyRSI').val());
+				var value = parseFloat(data[5]) || 0; // adjust index for weekly_rsi
+				if ((isNaN(min) && isNaN(max)) || (isNaN(min) && value <= max) ||
+					(min <= value && isNaN(max)) || (min <= value && value <= max)) {
+					return true;
+				}
+				return false;
+			});
+
+			// Daily RSI filter
+			$.fn.dataTable.ext.search.push(function(settings, data) {
+				var min = parseFloat($('#minDailyRSI').val());
+				var max = parseFloat($('#maxDailyRSI').val());
+				var value = parseFloat(data[7]) || 0; // adjust index for daily_rsi
+				if ((isNaN(min) && isNaN(max)) || (isNaN(min) && value <= max) ||
+					(min <= value && isNaN(max)) || (min <= value && value <= max)) {
+					return true;
+				}
+				return false;
+			});
+
+			// Tag1 filter
+			$.fn.dataTable.ext.search.push(function(settings, data) {
+				var selected = $('#tag1Filter').val();
+				var value = data[2]; // adjust index for tag1
+				return selected === "" || value === selected;
+			});
+
+			// Weekly Volume vs MA
+			$.fn.dataTable.ext.search.push(function(settings, data) {
+				var checked = $('#volumeGreater').is(':checked');
+				var volume = parseFloat(data[19]) || 0; // weekly_volume
+				var ma = parseFloat(data[20]) || 0;     // weekly_volume_ma
+				return !checked || volume > ma;
+			});
+
+			// Weekly EMA comparison
+			$.fn.dataTable.ext.search.push(function(settings, data) {
+				var checked = $('#emaGreater').is(':checked');
+				var ema5 = parseFloat(data[11]) || 0;  // weekly_ema_5
+				var ema21 = parseFloat(data[12]) || 0; // weekly_ema_21
+				return !checked || ema5 > ema21;
+			});
+
+			// Event listeners
+			$('#minWeeklyRSI, #maxWeeklyRSI, #minDailyRSI, #maxDailyRSI').keyup(function() {
+				table.draw();
+			});
+			$('#tag1Filter, #volumeGreater, #emaGreater').change(function() {
+				table.draw();
+			});
+
+            // Event listeners
+			$('#minWeeklyRSI, #maxWeeklyRSI, #minDailyRSI, #maxDailyRSI').keyup(function() {
+				table.draw();
+			});
+			$('#tag1Filter, #volumeGreater, #emaGreater').change(function() {
+				table.draw();
+			});
+
+			// Reset buttons
+			$('#resetWeeklyRSI').click(function(){ $('#minWeeklyRSI,#maxWeeklyRSI').val(''); table.draw(); });
+			$('#resetDailyRSI').click(function(){ $('#minDailyRSI,#maxDailyRSI').val(''); table.draw(); });
+			$('#resetTag1').click(function(){ $('#tag1Filter').val(''); table.draw(); });
+			$('#resetVolume').click(function(){ $('#volumeGreater').prop('checked', false); table.draw(); });
+			$('#resetEMA').click(function(){ $('#emaGreater').prop('checked', false); table.draw(); });
+				});
+    </script>
+</body>
+</html>
