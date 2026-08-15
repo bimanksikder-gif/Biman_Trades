@@ -17,6 +17,10 @@ import Indication
 import logging
 import webbrowser
 
+import sys
+sys.path.append("d:\\Trade\\Algo-Trade\\Django-app\\trade_venv1\\Biman_Trades\\Trades\\py-codes")
+import config
+
 logging.basicConfig(level=logging.INFO, filename='D:/Trade/Algo-Trade/CodeBase/Log/TenAM_3Percent.log', filemode='a', format='%(asctime)s - %(levelname)s - %(message)s')
 
 import warnings
@@ -28,9 +32,9 @@ class Initial:
     start_str = start_day.strftime("%Y-%m-%d")
     end_str =  datetime.datetime.now().strftime("%Y-%m-%d")
 
-    client_code = "1101185795"
-    #token_id = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzYxMTE2NDIzLCJpYXQiOjE3NjEwMzAwMjMsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTAxMTg1Nzk1In0.SPgvvhMXWjvpSFA-rKj26TKOdVNI2WmNo4IdDFIZ0PW6WWl0g2ypmNpd3HK6p7paZ6KCMM9R3c_VUfpwEqpJdw'
-    token_id = Dhan_access.token_id
+    client_code = config.Biman.DHAN_CLIENT_ID
+    token_id = config.Biman.DHAN_ACCESS_TOKEN
+
     try:
         # connection_object = dhanhq.dhanhq(client_code, token_id)  # till dhanhq==2.0.2
         dhan_context = DhanContext(client_code, token_id)

@@ -2,17 +2,17 @@
 import datetime
 from datetime import timedelta
 import time
-#from plyer import orientation
 import Stock_List
-#import sys
 import requests
 import pandas as pd
 import talib as ta
-#import Indication
 import dhanhq
 from dhanhq import DhanContext
-#from dhanhq import marketfeed
-#import threading
+
+
+import sys
+sys.path.append("d:\\Trade\\Algo-Trade\\Django-app\\trade_venv1\\Biman_Trades\\Trades\\py-codes")
+import config
 
 #import subprocess
 #subprocess.run(["python","instrument_file_write.py"])   # get list of OPTION-SEC_ID
@@ -22,9 +22,8 @@ from dhanhq import DhanContext
 # py FNO_SuperBuy_Both NSElevel(25000) put/call/PUT/CALL/p/c/P/C LOT
 
 class Initial :
-    client_code = "1101185795"
-    #token_id = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzU4OTQ1OTUwLCJ0b2tlbkNvbnN1bWVyVHlwZSI6IlNFTEYiLCJ3ZWJob29rVXJsIjoiIiwiZGhhbkNsaWVudElkIjoiMTEwMTE4NTc5NSJ9.po_lJPbRDKESQ7RB_1zAJjhjdeoPPHAvBFC46yKi9Jjo-Np7sGrtwYSGRHDDFay68W6jYqzKaTT6NKItE4-GUg"
-    token_id = Stock_List.Dhan_access.token_id
+    client_code = config.Biman.DHAN_CLIENT_ID
+    token_id = config.Biman.DHAN_ACCESS_TOKEN
 
     def conn_object(argument="noneed"):
         try:

@@ -18,7 +18,7 @@ DATABASE = {
 # Get from: https://dhanhq.co/
 
 DHAN = {
-    'client_code': '1101185795',   # ← UPDATE WITH YOUR CLIENT CODE
+    'client_code': '******',   # ← UPDATE WITH YOUR CLIENT CODE
     'token_id': 'your_token_id',   # ← UPDATE WITH YOUR TOKEN ID
 }
 

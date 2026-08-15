@@ -8,9 +8,12 @@ import dhanhq
 from dhanhq import DhanContext
 import webbrowser
 import datetime
-# from datetime import time
 import os
 import Make_HTML
+
+import sys
+sys.path.append("d:\\Trade\\Algo-Trade\\Django-app\\trade_venv1\\Biman_Trades\\Trades\\py-codes")
+import config
 
 '''
 This is to find out which stock's[dividend yielding] price is below previous BB_L.
@@ -18,10 +21,8 @@ This is to find out which stock's[dividend yielding] price is below previous BB_
 This is daily task as a trader`.
 '''
 
-
-client_code = "1101185795"
-#token_id = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzY3NjY4NTc5LCJpYXQiOjE3Njc1ODIxNzksInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTAxMTg1Nzk1In0.9M9v7n-ues3r6SjwGTgc4u99qelAg49uWIV0osk5Opv8ePuu9vzfIRptDf-bueEa0axYVjJjc6hsK7jFkYOShQ'
-token_id = Dhan_access.token_id
+client_code = config.Biman.DHAN_CLIENT_ID
+token_id = config.Biman.DHAN_ACCESS_TOKEN
 
 class Initial:
     today = datetime.datetime.now()
