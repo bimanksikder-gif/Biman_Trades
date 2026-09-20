@@ -1,6 +1,8 @@
+# Update table stock_fundamentals with stcok's fundamentals from yfinance ticker
+# Do run on weekly
+
 import datetime
 import time
-from datetime import timedelta
 import psycopg2
 import yfinance as yf
 import pandas as pd
@@ -45,7 +47,7 @@ def get_fiidii(symbol:str):
     #print("FII Data : ", fiidii_data[1]['netValue'])
 
 
-def get_funda(stock_symbol:str, nse_index:str, nifty_group:str):
+def get_funda(stock_symbol:str, dhan_sec_id:str, nse_index:str, nifty_group:str):
     symbol_str = stock_symbol + ".NS" if not stock_symbol.endswith(".NS") else stock_symbol
     funda_dict = {}
     # yf.Ticker(stock_symbol).info -> gives preopen market changes if it is executed before 9:15 AM
@@ -70,7 +72,9 @@ def get_funda(stock_symbol:str, nse_index:str, nifty_group:str):
         earning_time = info.get('earningsCallTimestampEnd', '-') # if info.get('exDividendDate', '-') != '-' else '-'
         earning_time_ist = datetime.datetime.fromtimestamp(earning_time).strftime('%Y-%m-%d') if earning_time != '-' else '-'
 
+
         funda_dict.update({"symbol":stock_symbol})
+        funda_dict.update({"dhan_sec_id":dhan_sec_id})
         funda_dict.update({"nse_index":nse_index})
         funda_dict.update({"nifty_group":nifty_group})
         funda_dict.update({"Industry":info.get('industry', '-')})
@@ -86,7 +90,10 @@ def get_funda(stock_symbol:str, nse_index:str, nifty_group:str):
         funda_dict.update({"Trail_Annual_Div_Rate":info.get('trailingAnnualDividendRate', 0)})
         funda_dict.update({"Trail_Annual_Div_Yield":info.get('trailingAnnualDividendYield', 0)})
         funda_dict.update({"Five_Year_Avg_Div_Yield":info.get('fiveYearAvgDividendYield', 0)})
-        funda_dict.update({"Beta":info.get('beta', 0)})
+        beta_value = str(info.get('beta', 0))
+        if isinstance(beta_value,(str)):
+            beta_value = 0
+        funda_dict.update({"Beta":beta_value})
         funda_dict.update({"Bid_Price":info.get('bid', 0)})
         funda_dict.update({"Bid_Size":info.get('bidSize', 0)})
         funda_dict.update({"Ask_Price":info.get('ask', 0)}) 
@@ -116,6 +123,9 @@ def get_funda(stock_symbol:str, nse_index:str, nifty_group:str):
         funda_dict.update({"TwoHundred_D_Avg":info.get('twoHundredDayAverage', 0)})
         funda_dict.update({"TwoHundred_D_Avg_Change":info.get('twoHundredDayAverageChange', 0)})
         funda_dict.update({"TwoHundred_D_Avg_Change_Percentage":info.get('twoHundredDayAverageChangePercent', 0)})
+        price_to_sale_trail_12m = info.get('priceToSalesTrailing12Months', 0)
+        if isinstance(price_to_sale_trail_12m,(str)):     # some values are appearing as 'Infinity'; GVKPIL.NS : 'priceToSalesTrailing12Months': 'Infinity'
+            price_to_sale_trail_12m = 0
         funda_dict.update({"Price_to_Sale_Trail_12m":info.get('priceToSalesTrailing12Months', 0)})
         funda_dict.update({"Enterprise_Value":info.get('enterpriseValue', 0)})
         funda_dict.update({"Profit_Margin":info.get('profitMargins', 0)})
@@ -178,6 +188,7 @@ def get_symbols():
     query = """
         SELECT
             sl.symbol,
+            sl.dhan_sec_id,
             sl.nse_index,
             sl.tag1
         FROM symbols_extended sl
@@ -185,10 +196,21 @@ def get_symbols():
         ORDER BY sl.symbol
     """
 
+    query1 = """
+        SELECT
+            dh.sem_trading_symbol as symbol,
+            dh.sem_smst_security_id as dhan_sec_id,
+            '-' as nse_index,
+            '-' as tag1
+        FROM DHAN_ID dh
+        WHERE dh.sem_instrument_name = 'EQUITY'
+        ORDER BY dh.sem_trading_symbol
+    """
+
     conn = get_connection()
     try:
         with conn.cursor() as cur:
-            cur.execute(query)
+            cur.execute(query1)
             columns = [desc[0] for desc in cur.description]
             rows = cur.fetchall()
         return pd.DataFrame(rows, columns=columns)
@@ -207,6 +229,7 @@ def upsert_stock_fundamentals(rows):
     sql = """
     INSERT INTO stock_fundamentals(
         symbol,
+        dhan_sec_id,
         nse_index,
         nifty_group,
         industry,
@@ -296,6 +319,7 @@ def upsert_stock_fundamentals(rows):
     ON CONFLICT(symbol)
     DO UPDATE SET
         symbol=EXCLUDED.symbol,
+        dhan_sec_id=EXCLUDED.dhan_sec_id,
         nse_index=EXCLUDED.nse_index,
         nifty_group=EXCLUDED.nifty_group,
         industry=EXCLUDED.industry,
@@ -406,15 +430,22 @@ def upsert_postgres_data():
 
     for _, row in df.iterrows():
         symbol = row.get("symbol")
+        dhan_sec_id = row.get("dhan_sec_id")
         nse_index = row.get("nse_index")
         nifty_group = row.get("tag1")
         # rows.append(get_funda(symbol, nse_index, nifty_group))
-        row = get_funda(symbol, nse_index, nifty_group)
+        row = get_funda(symbol, dhan_sec_id, nse_index, nifty_group)
         print("Processing : ", symbol)
         # print(row)
         # exit()
-        rows.append(tuple(row.values()))
-    upsert_stock_fundamentals(rows)
+        try :
+            upsert_stock_fundamentals([tuple(row.values())])
+        except Exception as e:
+            print(f"Error occurred while processing {symbol}: {e}")
+            print(row)
+            print("================================")
+        # rows.append(tuple(row.values()))
+    # upsert_stock_fundamentals(rows)
     
     # upsert_stock_fundamentals(rows)
 

@@ -1,0 +1,43 @@
+Bulk_Block_Order_Postgres.py
+# Update table NSE_Bulk_Block_Orders with latest Bulk and Block orders
+# This must run DAILY
+
+Short_Sell_Orders_NSE_Postgres.py
+# Update table short_sell_orders_nse with data of short selling stocks.
+# Must run DAILY.
+
+Pre_Open_NSE_Postgres.py
+# Update nifty_option_chain table to store NSE index options greeks
+# Delete table time to time
+# Do run EVERYDAY at 9:08
+
+Prepare_BTST_Postgres.py
+# Update BTST_STOCK table to store BTST indicators
+# Do run DAILY at 15:20
+
+Nifty_Option_Chain_Postgres.py
+# Update nifty_option_chain table to store NSE index options greeks
+# Delete table time to time
+# Do run EVERYDAY
+
+Indicators_Postgres.py
+# To update table stock_indicators to store latest short term indicators for stocks.
+# Do run EVERYDAY and INTRADAY
+
+Stock_Funda_Postgres.py
+# Update table stock_fundamentals with stcok's fundamentals from yfinance ticker
+# Do run on WEEKLY
+
+Price_Levels_Postgres.py
+# To update table SYMBOL_PRICE_LEVELS to store latest price levels
+# Do run on WEEKLY
+
+High_Low_Postgres.py
+# Update table SYMBOL_HIGH_LOW. It stores highs and lows; may indicates trends and indicator values on those trends
+# Do run invery 15 days or 30 days
+
+Gainers_Loosers_Daily_Postgres.py
+# Fetch NSE volume-gainers and top gainers/losers data as JSON.
+# Up/insert that data to Tables -  MOVERS_VOLUME_EOD and MOVERS_PRICE_EOD
+# If time is between 900 and 1600 then tablename - MOVERS_VOLUME_INTRADAY and MOVERS_PRICE_INTRADAY
+# Do execute this AFTER 1600, AT 9:08am, anytime during trading window  - EVERYDAY

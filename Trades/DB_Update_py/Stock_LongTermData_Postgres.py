@@ -1,3 +1,6 @@
+# Update stock_longterm table to store long term indicators of stock.
+# Do run on Sunday Evening, Wednesday evening
+
 from pathlib import Path
 
 import requests
@@ -43,9 +46,10 @@ def get_symbols():
         SELECT symbol,
                dhan_sec_id,
                nse_index,
-               tag1
-        FROM symbols
-            WHERE exch_seg not like '%IDX_I%'
+               nifty_group as tag1
+        FROM stock_fundamentals
+        WHERE market_cap>20000000000
+        ORDER BY symbol
     """
 
     df = pd.read_sql(query, conn)

@@ -1,3 +1,7 @@
+# Update nifty_option_chain table to store NSE index options greeks
+# Delete table time to time
+# Do run EVERYDAY at 9:08
+
 from nsepython import *
 import pandas as pd
 from datetime import datetime

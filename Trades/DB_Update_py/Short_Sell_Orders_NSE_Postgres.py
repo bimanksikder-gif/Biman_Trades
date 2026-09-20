@@ -1,3 +1,6 @@
+# Update table short_sell_orders_nse with data of short selling stocks.
+# Must run everyday.
+
 from nsepython import *
 import pandas as pd
 from datetime import datetime, timedelta
@@ -53,7 +56,7 @@ def upsert_short_sell_orders():
        'watp'
     '''
     sql = """
-    INSERT INTO short_sell_orders_nse(
+    INSERT INTO SHORT_SELL_ORDERS_NSE(
         buySell,
         clientName,
         date_kobe,
@@ -73,7 +76,7 @@ def upsert_short_sell_orders():
 
     try :
         execute_values(cur, sql, rows)
-        print("Data Inserted successfully")
+        print("Data Inserted successfully into table SHORT_SELL_ORDERS_NSE")
     except Exception as e :
         print("Kichhu ekta error eshechhe : ", e)
     

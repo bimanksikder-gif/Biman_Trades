@@ -1,5 +1,8 @@
-# import dhanhq
-# from dhanhq import DhanContext
+# Update nifty_option_chain table to store NSE index options greeks
+# Delete table time to time
+# Do run everyday
+
+
 import psycopg2
 from psycopg2.extras import execute_values
 from datetime import datetime

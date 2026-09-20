@@ -1,3 +1,6 @@
+# To update table SYMBOL_PRICE_LEVELS to store latest price levels
+# Do run on WEEKLY
+
 from datetime import datetime
 import pandas as pd
 import sys

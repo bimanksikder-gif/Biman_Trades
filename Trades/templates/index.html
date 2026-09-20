@@ -22,6 +22,10 @@
     .card { display:flex; flex-direction:column; min-height:197px; padding:20px; border:1px solid var(--line); border-radius:17px; background:rgba(255,255,255,.88); box-shadow:0 10px 28px rgba(25,48,96,.06); }.card h3 { margin:0; font-size:1.04rem; letter-spacing:-.02em; }.card p { flex:1; margin:8px 0 19px; color:var(--muted); font-size:.9rem; }
     button { width:100%; border:0; border-radius:10px; padding:11px 14px; color:#fff; background:var(--blue); font:inherit; font-weight:800; cursor:pointer; transition:transform .15s,filter .15s; } button:hover { transform:translateY(-2px); filter:brightness(.96); } button:disabled { color:#89714c; background:#f6e8cc; cursor:not-allowed; transform:none; }
     .output { margin-top:14px; padding:16px; overflow:auto; max-height:380px; border:1px solid var(--line); border-radius:12px; background:#10192c; color:#e6edff; font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; }
+    .dashboard-section { margin-top:34px; padding-top:28px; border-top:1px solid var(--line); }
+    .dashboard-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:13px; }
+    .dashboard-actions a { color:var(--blue); font-size:.85rem; font-weight:800; text-decoration:none; }
+    .dashboard-frame { display:block; width:100%; height:850px; border:1px solid var(--line); border-radius:14px; background:#fff; box-shadow:0 10px 28px rgba(25,48,96,.06); }
     .note { margin-top:23px; color:var(--muted); font-size:.83rem; }
     @media (max-width:620px) { main { width:min(100% - 24px,1140px); padding:36px 0; } header { flex-direction:column; }.admin { align-self:flex-start; } }
   </style>
@@ -55,6 +59,14 @@
       {% endfor %}
     </section>
     <p class="note">Jobs run one at a time in the web request and can run for up to 60 minutes. The screen displays the return code and the final output from the script.</p>
+
+    <section class="dashboard-section" aria-labelledby="dashboard-heading">
+      <div class="dashboard-actions">
+        <div class="section-head" style="margin:0"><h2 id="dashboard-heading">Trading suggestions</h2><span>Intraday signals</span></div>
+        <a href="{{ dashboard_url }}" target="_blank" rel="noopener">Open full dashboard ↗</a>
+      </div>
+      <iframe class="dashboard-frame" src="{{ dashboard_url }}" title="Trading suggestions dashboard"></iframe>
+    </section>
   </main>
 </body>
 </html>

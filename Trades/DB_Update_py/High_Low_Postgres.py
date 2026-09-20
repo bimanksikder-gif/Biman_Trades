@@ -1,3 +1,6 @@
+# Update table SYMBOL_HIGH_LOW. It stores highs and lows; may indicates trends and indicator values on those trends
+# Do run invery 15 days or 30 days
+
 from datetime import datetime
 import pandas as pd
 import sys

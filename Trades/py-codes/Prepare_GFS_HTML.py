@@ -1,3 +1,9 @@
+'''
+This is being prepared from mainly stock_longterm table. So, this data is not stored into another table.
+Execute this file and open below HTML file to check data.
+D:/Trade/Algo-Trade/Django-app/trade_venv1/Biman_Trades/Trades/html/GFS_Postgres_report.html
+'''
+
 #import os
 import sys
 from datetime import datetime, timedelta
@@ -8,6 +14,11 @@ from pathlib import Path
 import pandas as pd
 import psycopg2
 import requests
+import sys
+
+sys.path.append("d:\\Trade\\Algo-Trade\\Django-app\\trade_venv1\\Biman_Trades\\Trades\\py-codes")
+
+import config
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -15,9 +26,6 @@ if str(SCRIPT_DIR) not in sys.path:
 
 # print(sys.path)
 # exit()
-
-import config
-
 
 DB_CONFIG = config.DB_CONFIG
 CLIENT_ID = config.Biman.DHAN_CLIENT_ID
@@ -351,7 +359,6 @@ def build_report_html(rows, source_path=None):
 </html>
 """
 
-
 def write_report(output_path=OUTPUT_HTML):
     rows = build_report_rows()
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -360,5 +367,5 @@ def write_report(output_path=OUTPUT_HTML):
     return rows
 
 
-
-write_report()
+if __name__ == "__main__":
+    write_report()

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trading Suggestions</title>
+  <style>
+    :root { --ink:#17253b; --muted:#69778b; --line:#dbe3e9; --paper:#fff; --canvas:#f4f7f6; --teal:#087f78; --teal-soft:#e4f5f0; --coral:#d65d4d; --coral-soft:#fff0ec; --gold:#b27a19; --gold-soft:#fff5dc; --shadow:0 18px 45px rgba(24,49,56,.08); }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:radial-gradient(circle at 10% 0,#d8f2eb 0,transparent 25rem),radial-gradient(circle at 94% 12%,#ffe7c4 0,transparent 23rem),var(--canvas); font:15px/1.5 "Trebuchet MS","Segoe UI",sans-serif; }
+    .shell { width:min(1440px,calc(100% - 40px)); margin:auto; padding:42px 0 70px; }
+    .masthead { display:flex; justify-content:space-between; align-items:flex-end; gap:26px; margin-bottom:28px; }
+    .kicker { margin:0 0 8px; color:var(--teal); font-size:.75rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+    h1 { margin:0; font-family:Georgia,serif; font-size:clamp(2.3rem,5vw,4.8rem); font-weight:500; letter-spacing:-.04em; line-height:.98; }
+    .subtitle { max-width:670px; margin:15px 0 0; color:var(--muted); font-size:1rem; }
+    .refresh { display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid #bfd7d1; border-radius:8px; color:var(--teal); background:rgba(255,255,255,.78); font-weight:700; text-decoration:none; white-space:nowrap; }
+    .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:28px; }
+    .metric { padding:17px 19px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.82); box-shadow:var(--shadow); }
+    .metric-label { color:var(--muted); font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }.metric-value { margin-top:3px; font-family:Georgia,serif; font-size:2rem; }.metric-note { color:var(--muted); font-size:.8rem; }
+    .section { margin-top:30px; }.section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:15px; margin-bottom:12px; }.section-heading h2 { margin:0; font-family:Georgia,serif; font-size:1.55rem; font-weight:500; }.section-heading p { margin:0; color:var(--muted); font-size:.83rem; }
+    .signal-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }.panel { min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:var(--paper); box-shadow:var(--shadow); }.panel-head { display:flex; justify-content:space-between; align-items:center; padding:17px 19px; border-bottom:1px solid var(--line); }.panel-head h3 { margin:0; font-size:1.02rem; }.badge { padding:5px 9px; border-radius:999px; font-size:.72rem; font-weight:800; }.buy .badge { color:var(--teal); background:var(--teal-soft); }.sell .badge { color:var(--coral); background:var(--coral-soft); }
+    .table-scroll { overflow:auto; }.data-table { width:100%; min-width:570px; border-collapse:collapse; font-size:.83rem; }.data-table th { padding:11px 13px; color:var(--muted); background:#fbfcfc; font-size:.7rem; letter-spacing:.05em; text-align:left; text-transform:uppercase; white-space:nowrap; }.data-table td { padding:12px 13px; border-top:1px solid #edf1f2; white-space:nowrap; }.data-table tbody tr:hover { background:#f8fbfa; }.symbol { font-weight:800; }.positive { color:var(--teal); font-weight:700; }.negative { color:var(--coral); font-weight:700; }.empty { padding:28px 19px; color:var(--muted); }
+    .gfs-panel { overflow:hidden; }.gfs-panel .data-table { min-width:940px; }.rsi { color:var(--gold); font-weight:700; }.filter { width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:7px; font:inherit; outline:none; }.filter:focus { border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-soft); }
+    .future-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }.future { min-height:108px; padding:18px; border:1px dashed #bbcbc8; border-radius:12px; background:rgba(255,255,255,.42); }.future strong { display:block; margin-bottom:5px; }.future span { color:var(--muted); font-size:.82rem; }
+    .alert { margin:15px 0 0; padding:12px 15px; border:1px solid #f0d7a0; border-radius:8px; color:#815a16; background:var(--gold-soft); font-size:.84rem; }
+    @media (max-width:800px) { .shell { width:min(100% - 24px,1440px); padding-top:28px; }.masthead { align-items:flex-start; flex-direction:column; }.summary { grid-template-columns:repeat(2,1fr); }.signal-grid,.future-grid { grid-template-columns:1fr; } }
+    @media (max-width:460px) { .summary { grid-template-columns:1fr 1fr; gap:8px; }.metric { padding:13px; }.metric-value { font-size:1.55rem; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div><p class="kicker">Market intelligence / NSE</p><h1>Trading suggestions</h1><p class="subtitle">A single morning view of open-high / open-low signals and the GFS momentum shortlist. Use the signal as a shortlist, then confirm price action before trading.</p></div>
+      <a class="refresh" href="{% url 'trading_dashboard' %}" title="Reload the dashboard">↻ Refresh data</a>
+    </header>
+
+    <section class="summary" aria-label="Dashboard summary">
+      <div class="metric"><div class="metric-label">Buy signals</div><div class="metric-value positive">{{ buy_rows|length }}</div><div class="metric-note">Open-low candidates</div></div>
+      <div class="metric"><div class="metric-label">Sell signals</div><div class="metric-value negative">{{ sell_rows|length }}</div><div class="metric-note">Open-high candidates</div></div>
+      <div class="metric"><div class="metric-label">GFS shortlist</div><div class="metric-value">{{ gfs_rows|length }}</div><div class="metric-note">Long-term momentum</div></div>
+      <div class="metric"><div class="metric-label">Updated</div><div class="metric-value">{{ updated_at|date:"H:i" }}</div><div class="metric-note">{{ updated_at|date:"d M Y" }}</div></div>
+    </section>
+
+    {% for error in source_errors %}<div class="alert">{{ error }}</div>{% endfor %}
+
+    <section class="section">
+      <div class="section-heading"><h2>Open / high-low signals</h2><p>0.14% opening-gap tolerance · 90-day success history</p></div>
+      <div class="signal-grid">
+        <article class="panel buy"><div class="panel-head"><h3>Open = low · bullish watch</h3><span class="badge">BUY · {{ buy_rows|length }}</span></div><div class="table-scroll">
+          {% if buy_rows %}<table class="data-table"><thead><tr><th>Stock</th><th>Success</th><th>Gap</th><th>Change</th><th>Price</th></tr></thead><tbody>{% for row in buy_rows %}<tr><td class="symbol">{{ row.symbol }}</td><td>{{ row.success_rate|floatformat:1 }}%</td><td>{{ row.open_gap|floatformat:2 }}%</td><td class="positive">{{ row.change|floatformat:2 }}%</td><td>{{ row.price|floatformat:2 }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">No BUY candidates returned.</div>{% endif %}
+        </div></article>
+        <article class="panel sell"><div class="panel-head"><h3>Open = high · bearish watch</h3><span class="badge">SELL · {{ sell_rows|length }}</span></div><div class="table-scroll">
+          {% if sell_rows %}<table class="data-table"><thead><tr><th>Stock</th><th>Success</th><th>Gap</th><th>Change</th><th>Price</th></tr></thead><tbody>{% for row in sell_rows %}<tr><td class="symbol">{{ row.symbol }}</td><td>{{ row.success_rate|floatformat:1 }}%</td><td>{{ row.open_gap|floatformat:2 }}%</td><td class="negative">{{ row.change|floatformat:2 }}%</td><td>{{ row.price|floatformat:2 }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">No SELL candidates returned.</div>{% endif %}
+        </div></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading"><h2>GFS stocks</h2><p>Monthly RSI &gt; 60 · Weekly RSI &gt; 60 · Daily RSI &lt; 65</p></div>
+      <article class="panel gfs-panel"><div style="padding:14px 17px"><input class="filter" type="search" placeholder="Filter GFS stocks by symbol or value" oninput="filterTable(this)"></div><div class="table-scroll"><table class="data-table" id="gfsTable"><thead><tr><th>Symbol</th><th>Monthly RSI</th><th>Weekly RSI</th><th>Daily RSI</th><th>Weekly ATR</th><th>Monthly ATR</th><th>Weekly volume</th><th>Last price</th><th>7D volume</th><th>EMA 14 volume</th></tr></thead><tbody>{% for row in gfs_rows %}<tr><td class="symbol">{{ row.symbol }}</td><td class="rsi">{{ row.monthly_rsi_14|floatformat:2 }}</td><td class="rsi">{{ row.weekly_rsi_14|floatformat:2 }}</td><td>{{ row.daily_rsi_14|floatformat:2 }}</td><td>{{ row.weekly_atr|floatformat:2 }}</td><td>{{ row.monthly_atr|floatformat:2 }}</td><td>{{ row.weekly_volume|floatformat:0 }}</td><td>{{ row.last_price|floatformat:2 }}</td><td>{{ row.daily_volume_7d|floatformat:0 }}</td><td>{{ row.daily_volume_ema_14|floatformat:0 }}</td></tr>{% empty %}<tr><td colspan="10" class="empty">No GFS stocks returned.</td></tr>{% endfor %}</tbody></table></div></article>
+    </section>
+
+    <section class="section"><div class="section-heading"><h2>More lenses</h2><p>Reserved for additional trading tables</p></div><div class="future-grid"><div class="future"><strong>Volume breakouts</strong><span>Add a volume expansion table here.</span></div><div class="future"><strong>Options activity</strong><span>Add an options or derivatives table here.</span></div><div class="future"><strong>Sector strength</strong><span>Add sector rotation signals here.</span></div></div></section>
+  </main>
+  <script>
+    function filterTable(input) {
+      const query = input.value.trim().toUpperCase();
+      document.querySelectorAll("#gfsTable tbody tr").forEach((row) => {
+        row.style.display = row.textContent.toUpperCase().includes(query) ? "" : "none";
+      });
+    }
+  </script>
+</body>
+</html>

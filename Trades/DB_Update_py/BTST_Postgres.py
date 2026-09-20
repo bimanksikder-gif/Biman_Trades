@@ -1,3 +1,6 @@
+# Update BTST_STOCK_EOD or BTST_STOCK_INTRADAY table to store BTST indicators
+# Do run DAILY at 15:20
+
 from datetime import datetime
 import pandas as pd
 import requests
@@ -15,9 +18,9 @@ def get_connection():
 
 def get_stock_candidates():
     query = f"""
-        SELECT symbol, dhan_sec_id
-        FROM symbols_extended 
-        WHERE exch_seg = 'NSE_EQ'
+        SELECT sem_trading_symbol as symbol, sem_smst_security_id as dhan_sec_id
+        FROM DHAN_ID 
+        --WHERE sem_instrument_name = 'NSE_EQ'
         order by symbol;
     """
 
@@ -32,6 +35,9 @@ def get_stock_candidates():
         conn.close()
 # End of get_stock_candidates()
 
+CURRENT_TIME = datetime.now()
+TIME900 = CURRENT_TIME.replace(hour=9, minute=0, second=00)
+TIME1600 = CURRENT_TIME.replace(hour=16, minute=0, second=00)
 
 UPDATED_AT = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 TODAY_DATE = datetime.now().strftime('%Y-%m-%d')
@@ -153,9 +159,25 @@ def update_table(records):
     else:
         on_conflict = f"ON CONFLICT {conflict_sql} DO NOTHING"
 
-    insert_sql = f"INSERT INTO BTST_STOCK ({columns_sql}) VALUES %s {on_conflict}"
-
     conn = get_connection()
+    tablename = "BTST_STOCK_EOD"
+
+    if CURRENT_TIME <= TIME1600 or CURRENT_TIME >= TIME900:
+        tablename = "BTST_STOCK_INTRADAY"
+        sql_delete_table = f"DELETE FROM BTST_STOCK_INTRADAY;"
+        try:
+            cur = conn.cursor()
+            cur.execute(sql_delete_table)
+            conn.commit()
+            print(f"Old data deleted from BTST_STOCK_INTRADAY")
+        except Exception as e:
+            print(f"Error deleting old data from BTST_STOCK_INTRADAY:", e)
+            conn.rollback()
+        finally:
+            cur.close()
+
+    insert_sql = f"INSERT INTO {tablename} ({columns_sql}) VALUES %s {on_conflict}"
+    
     try:
         with conn.cursor() as cur:
             execute_values(cur, insert_sql, rows)

@@ -1,7 +1,7 @@
 """Fetch NSE volume-gainers and top gainers/losers data as JSON."""
 
 import json
-
+import pandas as pd
 import requests
 
 
@@ -37,7 +37,10 @@ def fetch_json(page_url: str, api_url: str) -> dict:
 
 def get_volume_gainers() -> dict:
     """Get volume-gainers data from NSE."""
-    return fetch_json(VOLUME_GAINERS_PAGE_URL, VOLUME_GAINERS_API_URL)
+    json_response = fetch_json(VOLUME_GAINERS_PAGE_URL, VOLUME_GAINERS_API_URL)
+    dict_data = json_response['data'] if json_response is not None else []
+    df = pd.DataFrame(dict_data)
+    return df
 
 
 def get_top_gainers_losers() -> dict:
@@ -50,12 +53,14 @@ def get_top_gainers_losers() -> dict:
 
 
 def main() -> None:
-    data = {
-        "volume_gainers": get_volume_gainers(),
-        "top_gainers_losers": get_top_gainers_losers(),
-    }
-    print(json.dumps(data, indent=2))
+    # data = {
+    #     "volume_gainers": get_volume_gainers(),
+    #     "top_gainers_losers": get_top_gainers_losers(),
+    # }
+    # print(json.dumps(data, indent=2))
+
+    vol_df = get_volume_gainers()
+    print(vol_df)
 
 
-if __name__ == "__main__":
-    main()
+main()

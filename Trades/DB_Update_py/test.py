@@ -1,30 +1,37 @@
-import yfinance as yf
+# import yfinance as yf
 
-d = yf.Ticker("AMAGI.NS")
-print(d.info)
+# d = yf.Ticker("GVKPIL.NS")
+# print(d.info)
+# print(d.info.get('beta'))
+# exit()
+import datetime
+
+print(datetime.datetime(2026, 9, 9, 10, 19, 7, 787280))
+exit()
+
+kono_dict =  {'symbol': 'GVKPIL', 'dhan_sec_id': '13229', 'nse_index': '-', 'nifty_group': '-', 'Industry': 'Utilities - Independent Power Producers', 'Sector': 'Utilities', 
+ 'Previous_Close': 2.13, 'Current_Price': 2.17, 'Last_Div_Date': '2006-11-06', 'Last_Div_Value': 0.25, 'ExDivDate': '2006-11-06', 'Dividend_Rate': 0, 'Dividend_Yield': 0, 
+ 'Payout_Ratio': 0.0, 'Trail_Annual_Div_Rate': 0.0, 'Trail_Annual_Div_Yield': 0.0, 'Five_Year_Avg_Div_Yield': 0, 'Beta': 0, 'Bid_Price': 0.0, 'Bid_Size': 0, 
+ 'Ask_Price': 0.0, 'Ask_Size': 0, 'PE_Trailing': 0, 'PE_Forward': -1.8083333, 'Volume': 114145, 'Regular_Market_Vol': 114145, 'Avg_Daily_Vol_10d': 1032152, 
+ 'Avg_Daily_Vol_3m': 737441, 'Market_Cap': 3426886656, 'Non_Dilute_Market_Cap': 3316341840, 'FiftyTwo_Week_High': 4.06, 'FiftyTwo_Week_High_Change': -1.8899999, 
+ 'FiftyTwo_Week_High_Change_Percentage': -0.46551722, 'FiftyTwo_Week_Low': 2.04, 'FiftyTwo_Week_Low_Change': 0.13000011, 'FiftyTwo_Week_Low_Change_Percentage': 0.063725546, 
+ 'FiftyTwo_Week_Change': -0.4145658, 'FiftyTwo_Week_Change_Percentage': -41.45658, 'Fifty_D_Avg': 2.3722, 'Fifty_D_Avg_Change': -0.20219994, 
+ 'Fifty_D_Avg_Change_Percentage': -0.0852373, 'TwoHundred_D_Avg': 2.81375, 'TwoHundred_D_Avg_Change': -0.64374995, 'TwoHundred_D_Avg_Change_Percentage': -0.22878718, 
+ 'Price_to_Sale_Trail_12m': 'Infinity', 'Enterprise_Value': 21814599680, 'Profit_Margin': 0.0, 'Float_Shares': 686250000, 'Shares_Outstanding': 1579210400, 
+ 'Implied_Shares_Outstanding': 1579210400, 'Promoter_Holding': 0.5425, 'Institution_Holding': 0.0, 'Book_Value': -9.713, 'Price_To_Book': -0.22341192, 
+ 'Net_Income_To_Common': -58500000, 'EPS_Trailing': -0.04, 'EPS_CurrentYear': 0, 'EPS_Forward': -1.2, 'PEG_Ratio': 0, 'Enterprise_To_Revenue': 0, 
+ 'Enterprise_To_Ebitda': -53.936, 'SandP_52Week_Change': 0.18517768, 'Target_High_Price': 0, 'Target_Low_Price': 0, 'Target_Mean_Price': 0, 'Target_Median_Price': 0, 
+ 'Recommendation_Mean': 0, 'Total_Cash': 775699968, 'Total_Cash_Per_Share': 0.517, 'EBITDA': -404449984, 'Total_Debt': 7005400064, 'Quick_Ratio': 0, 'Current_Ratio': 0, 
+ 'Total_Revenue': 0, 'Debt_To_Equity': 0, 'Return_On_Equity': 0, 'Gross_Profits': 0, 'Free_CashFlow': 0, 'Operation_CashFlow': 0, 'Revenue_Growth': 0, 'Gross_Margins': 0.0, 
+ 'EBITDA_Margins': 0.0, 'Operating_Margins': 0.0, 'Earnings_Call_Time': '-', 'Price_EPS_CurrentYear': 0, 'Updated_At': datetime.datetime(2026, 9, 9, 10, 19, 7, 787280)}
+
+print(list(kono_dict.values()))
 exit()
 
 dekho = [
-'symbol',
-'key',
-'price',
-'high-low',
-'trend',
-'volume',
-'volume_pre',
-'volume_nxt',
-'volume_ma',
-'distance_ema',
-'distance_ema_pre',
-'distance_ema_nxt',
-'distance_macd',
-'distance_macd_pre',
-'distance_macd_nxt',
-'distance_bb',
-'distance_bb_pre',
-'distance_bb_nxt',
-'rsi',
-'UPDATED_AT'
+'symbol', 'series', 'open_price', 'high_price', 'low_price', 'ltp',
+       'prev_price', 'net_price', 'trade_quantity', 'turnover', 'market_type',
+       'ca_ex_dt', 'ca_purpose', 'perChange', 'updated_at'
 ]
 
 def prepare_update_statements(dekho):
@@ -34,8 +41,8 @@ def prepare_update_statements(dekho):
         update_statements.append(update_statement)
     print(update_statements)
 
-# prepare_update_statements(dekho)
-# exit()
+prepare_update_statements(dekho)
+exit()
 
 
 # Install the library if you haven't already

@@ -1,3 +1,6 @@
+# To update table stock_indicators to store latest short term indicators for stocks.
+# Do run EVERYDAY and INTRADAY
+
 from datetime import datetime
 import pandas as pd
 import sys
@@ -15,10 +18,10 @@ def get_connection():
 
 def get_stock_candidates():
     query = f"""
-        SELECT exch_seg, dhan_sec_id, symbol
-        FROM symbols_extended
-        WHERE exch_seg = 'NSE_EQ'
-        order by symbol;
+        SELECT 'NSE_EQ' as exch_seg, dhan_sec_id, symbol
+        FROM stock_fundamentals
+        WHERE market_cap>20000000000
+        ORDER BY symbol
     """
 
     conn = get_connection()
@@ -199,8 +202,15 @@ def ashol_func():
                 indicators.get('pre_volume'),
                 UPDATED_AT
             ])
+            try:
+                update_indicators([row2[0]])
+            except Exception as e:
+                print(f"Error inserting data for symbol: {symbol}, security ID: {dhan_sec_id}. Error: {e}")
+                print("Row data:", row2[0])
+                print("======================================")
+            row2.clear()  # Clear the list for the next iteration
 
-        update_indicators(row2)
+    # update_indicators(row2)
 
 
 ashol_func()

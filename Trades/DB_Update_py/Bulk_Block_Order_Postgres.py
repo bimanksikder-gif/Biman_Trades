@@ -1,3 +1,6 @@
+# Update table NSE_Bulk_Block_Orders with latest Bulk and Block orders
+# This must run daily
+
 from nsepython import *
 import pandas as pd
 from datetime import datetime, timedelta
@@ -89,7 +92,7 @@ def get_bulk_deals():
     block_date = block_orders['Date'].iloc[-1]
 
     if bulk_date <= bulk_db_latest_date:
-        print("Latest Date's data is updated")
+        print("Latest Date's data is updated in NSE_Bulk_Block_Orders")
         exit()
     
     if block_date != "NO RECORDS" :
@@ -126,6 +129,7 @@ def upsert_bulk_block_orders():
        'Quantity Traded', 'Trade Price / Wght. Avg. Price', 'Remarks',
        'Bulk_Block'
     '''
+
     sql = """
     INSERT INTO NSE_Bulk_Block_Orders(
         Date_kobe,
@@ -153,6 +157,6 @@ def upsert_bulk_block_orders():
     cur.close()
     conn.close()
 
-    print("Data Inserted successfully")
+    print("Data Inserted successfully into table NSE_Bulk_Block_Orders")
 
 upsert_bulk_block_orders()
