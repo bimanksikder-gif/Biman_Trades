@@ -10,6 +10,7 @@ import webbrowser
 import datetime
 import os
 import Make_HTML
+import psycopg2
 
 import sys
 sys.path.append("d:\\Trade\\Algo-Trade\\Django-app\\trade_venv1\\Biman_Trades\\Trades\\py-codes")
@@ -42,39 +43,34 @@ class Initial:
         print("Dividend_Stock # conn_object #", e)
 # End of Initial Class
 
-def pre_day_indicators():
-    indicator_dict = {}
-    read_from_file = f"D:/Trade/Algo-Trade/CodeBase/Stocks_Indicators.csv"
-    indicators_df = pd.read_csv(read_from_file)
-    for i in range(0, len(indicators_df['Symbol'])) :
-        indicator_dict.update({indicators_df['Symbol'].iloc[i] : {
-            'Open':float(indicators_df['Open'].iloc[i]),
-            'High':float(indicators_df['High'].iloc[i]),
-            'Low':float(indicators_df['Low'].iloc[i]),
-            'Close': float(indicators_df['Close'].iloc[i]),
-            'BB_H': float(indicators_df['1D_BB_H'].iloc[i]),
-            'BB_L': float(indicators_df['1D_BB_L'].iloc[i]),
-            'RSI_30': float(indicators_df['RSI_30'].iloc[i]),
-            'RSI': indicators_df['RSI'].iloc[i],
-            'ROC': indicators_df['ROC'].iloc[i],
-            '5mBB_H': indicators_df['5m_BB_H'].iloc[i],
-            '5mBB_L': indicators_df['5m_BB_L'].iloc[i]
-        }})
+DB_CONFIG = config.DB_CONFIG
+def get_connection():
+    return psycopg2.connect(**DB_CONFIG)
 
-    return indicator_dict
+def pre_day_indicators(symbol:str):
+    query1 = f"""
+        SELECT symbol, bb_l, rsi_30
+        FROM stock_indicators
+        WHERE symbol = '{symbol}'
+    """
+
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(query1)
+            columns = [desc[0] for desc in cur.description]
+            rows = cur.fetchall()
+        return pd.DataFrame(rows, columns=columns)
+    finally:
+        conn.close()
+
 # End of  pre_day_indicators()
 
 
 def stock_price_blow_BB() :
     curenttime = datetime.datetime.now()    # 2025-12-10 21:38:00.975373
 
-    indic_dict = pre_day_indicators()
-
-    #stock_list = yf_NIFTY_250
-    #all_stocks = indic_dict.keys()
     all_stocks = dividend_stocks.keys()
-    #stock_list = list(set(all_stocks))
-    #stock_list = dividend_stocks
     stock_list = [item+".NS" for item in all_stocks]
     sec_ids_int = [int(item) for item in dividend_stocks.values()]
     #print(sec_ids_int)
@@ -86,6 +82,7 @@ def stock_price_blow_BB() :
 
     for stk in stock_list:
         stock = stk.split(".")[0]
+        
         print(".", end="")
         try :
             #close = data.tickers[stk].info['regularMarketPrice']
@@ -104,9 +101,10 @@ def stock_price_blow_BB() :
             print("\nLine 226:",stock, "->", e)
             continue
 
-        pre_bb_l = indic_dict[stock]['BB_L']
+        indic_dict = pre_day_indicators(symbol=stock)
+        pre_bb_l = float(indic_dict['bb_l'][0])
         #pre_bb_h = indic_dict[stock]['BB_H']
-        rsi_30 = indic_dict[stock]['RSI_30']
+        rsi_30 = float(indic_dict['rsi_30'][0])
 
         # if low > pre_bb_l and curenttime > exdiv_date :
         #     print(".", end="")
@@ -138,7 +136,7 @@ def stock_price_blow_BB() :
     # print("\n Stocks Future Div date  : \n",*div_list, sep=", ")
 
     py_file_name = os.path.abspath(__file__)
-    html_file = "D:/Trade/Algo-Trade/Django-app/trade_venv1/Biman_Trades/Trades/html/Dividend_Stocks.html"
+    html_file = "D:/Trade/Algo-Trade/Django-app/trade_venv1/Biman_Trades/Trades/templates/Dividend_Stocks.html"
     title = "Dividend Stocks"
     descrp1 = "This is to find out Dividend yielding stocks near buy price"
     descrp2 = "If recent low is below BB_L or between RSI_30 and BB_L"

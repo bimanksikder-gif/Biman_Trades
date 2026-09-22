@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.template import loader
 from django.conf import settings
 from pathlib import Path
+import os
 import psycopg2
 import subprocess
 import sys
@@ -102,79 +103,113 @@ def Trades(request):
     return HttpResponse(template.render())
 
 def main(request):
-    return render(
-        request,
-        "index.html",
-        {
-            "scripts": RUNNABLE_SCRIPTS,
-            "config": config_status(),
-            "result": None,
-            "dashboard_url": reverse("trading_dashboard"),
-        },
-    )
+    template = loader.get_template('index.html')
+
+    # Temporarily disable the original dashboard logic.
+    # return render(
+    #     request,
+    #     "index.html",
+    #     {
+    #         "scripts": RUNNABLE_SCRIPTS,
+    #         "config": config_status(),
+    #         "result": None,
+    #         "dashboard_url": reverse("trading_dashboard"),
+    #     },
+    # )
+
+    # try:
+    #     os.startfile(str(template_file))
+    # except Exception:
+    #     pass
+
+    return HttpResponse(template.render())
 
 
-def run_script(request, script_key):
-    if request.method != "POST":
-        return HttpResponseBadRequest("Scripts must be started with POST.")
+# def run_script(request, script_key):
+#     if request.method != "POST":
+#         return HttpResponseBadRequest("Scripts must be started with POST.")
 
-    script = RUNNABLE_SCRIPTS.get(script_key)
-    if not script:
-        return HttpResponseBadRequest("Unknown script.")
+#     script = RUNNABLE_SCRIPTS.get(script_key)
+#     if not script:
+#         return HttpResponseBadRequest("Unknown script.")
 
-    config = config_status()
-    if config["blocked"]:
-        return render(request, "index.html", {
-            "scripts": RUNNABLE_SCRIPTS,
-            "config": config,
-            "result": {"success": False, "code": None, "message": config["reason"], "output": ""},
-            "dashboard_url": reverse("trading_dashboard"),
-        }, status=409)
+#     config = config_status()
+#     if config["blocked"]:
+#         return render(request, "index.html", {
+#             "scripts": RUNNABLE_SCRIPTS,
+#             "config": config,
+#             "result": {"success": False, "code": None, "message": config["reason"], "output": ""},
+#             "dashboard_url": reverse("trading_dashboard"),
+#         }, status=409)
 
-    script_path = SCRIPT_ROOT / script["filename"]
-    if not script_path.exists():
-        return HttpResponseBadRequest("Script file not found.")
+#     script_path = SCRIPT_ROOT / script["filename"]
+#     if not script_path.exists():
+#         return HttpResponseBadRequest("Script file not found.")
 
-    try:
-        completed = subprocess.run(
-            [sys.executable, str(script_path)],
-            cwd=str(SCRIPT_ROOT),
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=SCRIPT_TIMEOUT_SECONDS,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-        output = (completed.stdout or "") + (completed.stderr or "")
-        result = {
-            "success": completed.returncode == 0,
-            "code": completed.returncode,
-            "message": "Completed successfully." if completed.returncode == 0 else "The script returned an error.",
-            "output": output[-12000:],
-            "title": script["title"],
-        }
-    except subprocess.TimeoutExpired as error:
-        output = error.stdout or ""
-        if isinstance(output, bytes):
-            output = output.decode("utf-8", errors="replace")
-        result = {"success": False, "code": None, "message": "The script exceeded the 60-minute limit.", "output": output[-12000:], "title": script["title"]}
-    except OSError as error:
-        result = {"success": False, "code": None, "message": f"Unable to start the script: {error}", "output": "", "title": script["title"]}
+#     try:
+#         completed = subprocess.run(
+#             [sys.executable, str(script_path)],
+#             cwd=str(SCRIPT_ROOT),
+#             capture_output=True,
+#             text=True,
+#             errors="replace",
+#             timeout=SCRIPT_TIMEOUT_SECONDS,
+#             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+#         )
+#         output = (completed.stdout or "") + (completed.stderr or "")
+#         result = {
+#             "success": completed.returncode == 0,
+#             "code": completed.returncode,
+#             "message": "Completed successfully." if completed.returncode == 0 else "The script returned an error.",
+#             "output": output[-12000:],
+#             "title": script["title"],
+#         }
+#     except subprocess.TimeoutExpired as error:
+#         output = error.stdout or ""
+#         if isinstance(output, bytes):
+#             output = output.decode("utf-8", errors="replace")
+#         result = {"success": False, "code": None, "message": "The script exceeded the 60-minute limit.", "output": output[-12000:], "title": script["title"]}
+#     except OSError as error:
+#         result = {"success": False, "code": None, "message": f"Unable to start the script: {error}", "output": "", "title": script["title"]}
 
-    return render(request, "index.html", {
-        "scripts": RUNNABLE_SCRIPTS,
-        "config": config_status(),
-        "result": result,
-        "dashboard_url": reverse("trading_dashboard"),
-    })
+#     return render(request, "index.html", {
+#         "scripts": RUNNABLE_SCRIPTS,
+#         "config": config_status(),
+#         "result": result,
+#         "dashboard_url": reverse("trading_dashboard"),
+#     })
   
+def render_template_page(request, template_name):
+    template = loader.get_template(template_name)
+    return HttpResponse(template.render())
+
+
+def btst_view(request):
+    return render_template_page(request, 'BTST_Latest.html')
+
+
+def dividend_stocks_view(request):
+    return render_template_page(request, 'Dividend_Stocks.html')
+
+
 def gfs_postgres_view(request):
-    report_path = Path(__file__).resolve().parent / "data" / "GFS_Postgres_report.html"
+    return render_template_page(request, 'GFS_Postgres_report.html')
 
-    if not report_path.exists():
-        raise Http404("The GFS report HTML file was not found. Run the report script first.")
 
-    return FileResponse(report_path.open("rb"), content_type="text/html; charset=utf-8")
+def intraday_indicators_view(request):
+    return render_template_page(request, 'Intraday_Indicators.html')
+
+
+def stock_fundamentals_view(request):
+    return render_template_page(request, 'Stock_Fundamentals.html')
+
+
+def stock_character_view(request):
+    return render_template_page(request, 'Stock_Character.html')
+
+
+def trading_dashboard_view(request):
+    return render_template_page(request, 'Trading_Dashboard.html')
 
 
 def stock_longterm_view(request):
@@ -202,13 +237,19 @@ def stock_indicators_view(request):
             "data": data,
         },
     )
+    
 
 
 def trading_dashboard(request):
     """Serve the standalone dashboard generated by dashboard_HTML.py."""
-    dashboard_path = Path(__file__).resolve().parent / "html" / "Trading_Dashboard.html"
+    # dashboard_path = Path(__file__).resolve().parent / "templates" / "Trading_Dashboard.html"
+    # dashboard_path = 'D:/Trade/Algo-Trade/Django-app/trade_venv1/Biman_Trades/Trades/templates/trading_dashboard.html'
+    template = loader.get_template('trading_dashboard.html')
+    return HttpResponse(template.render())
 
-    if not dashboard_path.exists():
-        raise Http404("Trading dashboard HTML was not found. Run dashboard_HTML.py first.")
+    # if not dashboard_path.exists():
+    #     raise Http404("Trading dashboard HTML was not found. Run dashboard_HTML.py first.")
 
-    return FileResponse(dashboard_path.open("rb"), content_type="text/html; charset=utf-8")
+    # return FileResponse(dashboard_path.open("rb"), content_type="text/html; charset=utf-8")
+
+    

@@ -40,7 +40,7 @@ client_code = "1101185795"
 #token_id = Dhan_access.token_id
 token_id = config.Biman.DHAN_ACCESS_TOKEN
 
-html_file = "D:/Trade/Algo-Trade/Django-app/trade_venv1/Biman_Trades/Trades/html/BTST.html"
+html_file = "D:/Trade/Algo-Trade/Django-app/trade_venv1/Biman_Trades/Trades/templates/BTST.html"
 
 class Initial:
     today = datetime.now()

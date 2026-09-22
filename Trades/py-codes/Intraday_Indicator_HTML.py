@@ -11,7 +11,7 @@ import Intraday_Indicators_Prepare
 
 
 DB_CONFIG = config.DB_CONFIG
-OUTPUT_FILE = Path(__file__).resolve().parent.parent / "html" / "Intraday_Indicators.html"
+OUTPUT_FILE = Path(__file__).resolve().parent.parent / "templates" / "Intraday_Indicators.html"
 
 # The lists returned by Intraday_Indicators_Prepare.gather_indicators().
 FIVE_MINUTE_LABELS = [

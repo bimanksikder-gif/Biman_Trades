@@ -12,7 +12,7 @@ import psycopg2
 
 
 DB_CONFIG = config.DB_CONFIG
-OUTPUT_FILE = Path(r"D:\Trade\Algo-Trade\Django-app\trade_venv1\Biman_Trades\Trades\html\Stock_Character.html")
+OUTPUT_FILE = Path(r"D:\Trade\Algo-Trade\Django-app\trade_venv1\Biman_Trades\Trades\templates\Stock_Character.html")
 
 
 def get_connection():

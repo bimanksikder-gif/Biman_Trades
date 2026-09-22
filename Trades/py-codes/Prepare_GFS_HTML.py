@@ -32,7 +32,7 @@ CLIENT_ID = config.Biman.DHAN_CLIENT_ID
 ACCESS_TOKEN = config.Biman.DHAN_ACCESS_TOKEN
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-OUTPUT_HTML = PROJECT_ROOT / "html" / "GFS_Postgres_report.html"
+OUTPUT_HTML = PROJECT_ROOT / "templates" / "GFS_Postgres_report.html"
 # D:\Trade\Algo-Trade\Django-app\trade_venv1\Biman_Trades\Trades\html\GFS_Postgres_report.html
 REPORT_COLUMNS = [
     "symbol",

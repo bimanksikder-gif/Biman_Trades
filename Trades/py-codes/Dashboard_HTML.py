@@ -19,7 +19,7 @@ if str(INTRADAY_DIR) not in sys.path:
 import Intraday_Open_H_L
 # import Prepare_GFS_HTML  # Re-enable when the GFS section is ready.
 
-OUTPUT_HTML = SCRIPT_DIR.parent / "html" / "Trading_Dashboard.html"
+OUTPUT_HTML = SCRIPT_DIR.parent / "templates" / "Trading_Dashboard.html"
 
 
 def escape(value):

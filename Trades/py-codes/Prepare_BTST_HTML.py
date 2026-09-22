@@ -10,7 +10,7 @@ sys.path.append(os.path.dirname(os.path.dirname(__file__)) + "\\py-codes")
 import config
 
 DB_CONFIG = config.DB_CONFIG
-OUTPUT_HTML = r"D:\Trade\Algo-Trade\Django-app\trade_venv1\Biman_Trades\Trades\html\BTST_Latest.html"
+OUTPUT_HTML = r"D:\Trade\Algo-Trade\Django-app\trade_venv1\Biman_Trades\Trades\templates\BTST_Latest.html"
 
 WORD_GREEN = re.compile(r"\b(?:up|above|double)\b", re.IGNORECASE)
 WORD_RED = re.compile(r"\b(?:down|below|low)\b", re.IGNORECASE)

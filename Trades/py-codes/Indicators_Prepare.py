@@ -189,7 +189,7 @@ def volume_indicator(volume_prices):
 
 def gather_indicators(ex_seg="NSE_EQ", security_id="7358"):
     daily_data = collect_daily_data(ex_seg=ex_seg, security_id=security_id)
-    if daily_data is None:
+    if daily_data is None or daily_data.empty:
         print(f"No data available for security ID: {security_id}")
         return None
 

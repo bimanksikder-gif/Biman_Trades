@@ -18,7 +18,7 @@ DB_CONFIG = config.DB_CONFIG
 # OUTPUT_FILE = Path(__file__).with_name("Stock_Fundamentals.html")
 # path = "D:\\Trade\\Algo-Trade\\Django-app\\trade_venv1\\Biman_Trades\\Trades\\html\\"
 # OUTPUT_FILE = Path(path).with_name("Stock_Fundamentals.html")
-OUTPUT_FILE = Path(r"D:\Trade\Algo-Trade\Django-app\trade_venv1\Biman_Trades\Trades\html\Stock_Fundamentals.html")
+OUTPUT_FILE = Path(r"D:\Trade\Algo-Trade\Django-app\trade_venv1\Biman_Trades\Trades\templates\Stock_Fundamentals.html")
 
 def get_connection():
     return psycopg2.connect(**DB_CONFIG)

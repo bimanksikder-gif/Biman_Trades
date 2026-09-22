@@ -1,74 +1,176 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Trading Suggestions</title>
-  <style>
-    :root { --ink:#17253b; --muted:#69778b; --line:#dbe3e9; --paper:#fff; --canvas:#f4f7f6; --teal:#087f78; --teal-soft:#e4f5f0; --coral:#d65d4d; --coral-soft:#fff0ec; --gold:#b27a19; --gold-soft:#fff5dc; --shadow:0 18px 45px rgba(24,49,56,.08); }
-    * { box-sizing:border-box; }
-    body { margin:0; color:var(--ink); background:radial-gradient(circle at 10% 0,#d8f2eb 0,transparent 25rem),radial-gradient(circle at 94% 12%,#ffe7c4 0,transparent 23rem),var(--canvas); font:15px/1.5 "Trebuchet MS","Segoe UI",sans-serif; }
-    .shell { width:min(1440px,calc(100% - 40px)); margin:auto; padding:42px 0 70px; }
-    .masthead { display:flex; justify-content:space-between; align-items:flex-end; gap:26px; margin-bottom:28px; }
-    .kicker { margin:0 0 8px; color:var(--teal); font-size:.75rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
-    h1 { margin:0; font-family:Georgia,serif; font-size:clamp(2.3rem,5vw,4.8rem); font-weight:500; letter-spacing:-.04em; line-height:.98; }
-    .subtitle { max-width:670px; margin:15px 0 0; color:var(--muted); font-size:1rem; }
-    .refresh { display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid #bfd7d1; border-radius:8px; color:var(--teal); background:rgba(255,255,255,.78); font-weight:700; text-decoration:none; white-space:nowrap; }
-    .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:28px; }
-    .metric { padding:17px 19px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.82); box-shadow:var(--shadow); }
-    .metric-label { color:var(--muted); font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }.metric-value { margin-top:3px; font-family:Georgia,serif; font-size:2rem; }.metric-note { color:var(--muted); font-size:.8rem; }
-    .section { margin-top:30px; }.section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:15px; margin-bottom:12px; }.section-heading h2 { margin:0; font-family:Georgia,serif; font-size:1.55rem; font-weight:500; }.section-heading p { margin:0; color:var(--muted); font-size:.83rem; }
-    .signal-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }.panel { min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:var(--paper); box-shadow:var(--shadow); }.panel-head { display:flex; justify-content:space-between; align-items:center; padding:17px 19px; border-bottom:1px solid var(--line); }.panel-head h3 { margin:0; font-size:1.02rem; }.badge { padding:5px 9px; border-radius:999px; font-size:.72rem; font-weight:800; }.buy .badge { color:var(--teal); background:var(--teal-soft); }.sell .badge { color:var(--coral); background:var(--coral-soft); }
-    .table-scroll { overflow:auto; }.data-table { width:100%; min-width:570px; border-collapse:collapse; font-size:.83rem; }.data-table th { padding:11px 13px; color:var(--muted); background:#fbfcfc; font-size:.7rem; letter-spacing:.05em; text-align:left; text-transform:uppercase; white-space:nowrap; }.data-table td { padding:12px 13px; border-top:1px solid #edf1f2; white-space:nowrap; }.data-table tbody tr:hover { background:#f8fbfa; }.symbol { font-weight:800; }.positive { color:var(--teal); font-weight:700; }.negative { color:var(--coral); font-weight:700; }.empty { padding:28px 19px; color:var(--muted); }
-    .gfs-panel { overflow:hidden; }.gfs-panel .data-table { min-width:940px; }.rsi { color:var(--gold); font-weight:700; }.filter { width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:7px; font:inherit; outline:none; }.filter:focus { border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-soft); }
-    .future-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }.future { min-height:108px; padding:18px; border:1px dashed #bbcbc8; border-radius:12px; background:rgba(255,255,255,.42); }.future strong { display:block; margin-bottom:5px; }.future span { color:var(--muted); font-size:.82rem; }
-    .alert { margin:15px 0 0; padding:12px 15px; border:1px solid #f0d7a0; border-radius:8px; color:#815a16; background:var(--gold-soft); font-size:.84rem; }
-    @media (max-width:800px) { .shell { width:min(100% - 24px,1440px); padding-top:28px; }.masthead { align-items:flex-start; flex-direction:column; }.summary { grid-template-columns:repeat(2,1fr); }.signal-grid,.future-grid { grid-template-columns:1fr; } }
-    @media (max-width:460px) { .summary { grid-template-columns:1fr 1fr; gap:8px; }.metric { padding:13px; }.metric-value { font-size:1.55rem; } }
-  </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trading Suggestions Dashboard</title>
+    <style>
+        :root {
+            --ink: #16251f;
+            --muted: #6d7b74;
+            --line: #dfe7df;
+            --paper: #f6f8f3;
+            --panel: #ffffff;
+            --green: #147d5a;
+            --green-soft: #e7f5ee;
+            --red: #c6504d;
+            --red-soft: #fff0ee;
+            --gold: #c68a36;
+            --shadow: 0 10px 35px rgba(27, 57, 41, .08);
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font-family: Georgia, 'Times New Roman', serif; }
+        .shell { max-width: 1480px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 42px) 60px; }
+        .masthead { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 8px 0 28px; border-bottom: 1px solid var(--line); }
+        .eyebrow { margin: 0 0 8px; color: var(--green); font: 700 11px/1.2 Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+        h1 { margin: 0; font-size: clamp(30px, 4vw, 54px); line-height: .98; font-weight: 500; letter-spacing: 0; }
+        .stamp { color: var(--muted); font: 12px/1.5 Arial, sans-serif; text-align: right; }
+        .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0 34px; }
+        .metric { padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+        .metric-label { color: var(--muted); font: 700 10px/1.2 Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+        .metric-value { display: block; margin-top: 7px; font-size: 30px; }
+        .metric.buy .metric-value { color: var(--green); }
+        .metric.sell .metric-value { color: var(--red); }
+        .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 13px; }
+        h2 { margin: 0; font-size: 25px; font-weight: 500; }
+        .section-note { color: var(--muted); font: 12px Arial, sans-serif; }
+        .signal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .panel { min-width: 0; margin-bottom: 30px; padding: 20px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+        .panel.buy { border-top: 4px solid var(--green); }
+        .panel.sell { border-top: 4px solid var(--red); }
+        .panel.gfs { border-top: 4px solid var(--gold); }
+        .table-wrap { overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: collapse; font: 12px/1.35 Arial, sans-serif; white-space: nowrap; }
+        .data-table th, .data-table td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+        .data-table th:first-child, .data-table td:first-child { text-align: left; }
+        .data-table th { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; user-select: none; }
+        .data-table th:hover { color: var(--green); }
+        .data-table tbody tr:hover { background: #f8fbf8; }
+        .data-table .symbol { font-weight: 700; color: var(--ink); }
+        .data-table .change { font-weight: 700; }
+        .filter-row th { padding: 0 4px 10px; cursor: default; }
+        .filter-row input { width: 100%; min-width: 72px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 2px; color: var(--ink); background: #fbfcfa; font: 11px Arial, sans-serif; }
+        .filter-row input:focus { outline: 2px solid #b9dfc9; border-color: var(--green); }
+        .sort-mark { color: #aab8b0; font-size: 12px; }
+        .empty-row td { padding: 28px 10px; color: var(--muted); text-align: center !important; }
+        .future-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .future-slot { min-height: 120px; padding: 18px; border: 1px dashed #cbd8ce; background: #fbfcfa; }
+        .future-slot strong { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 500; }
+        .future-slot span { color: var(--muted); font: 11px/1.45 Arial, sans-serif; }
+        footer { margin-top: 36px; color: var(--muted); font: 11px Arial, sans-serif; }
+        @media (max-width: 850px) {
+            .masthead { align-items: start; flex-direction: column; }
+            .stamp { text-align: left; }
+            .metrics { grid-template-columns: repeat(2, 1fr); }
+            .signal-grid, .future-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) { .shell { padding-inline: 12px; } .panel { padding: 14px; } .metrics { gap: 8px; } .metric { padding: 14px; } .metric-value { font-size: 25px; } }
+    </style>
 </head>
 <body>
-  <main class="shell">
-    <header class="masthead">
-      <div><p class="kicker">Market intelligence / NSE</p><h1>Trading suggestions</h1><p class="subtitle">A single morning view of open-high / open-low signals and the GFS momentum shortlist. Use the signal as a shortlist, then confirm price action before trading.</p></div>
-      <a class="refresh" href="{% url 'trading_dashboard' %}" title="Reload the dashboard">↻ Refresh data</a>
-    </header>
+    <main class="shell">
+        <header class="masthead">
+            <div>
+                <p class="eyebrow">Market intelligence · NSE equity</p>
+                <h1>Trading suggestions</h1>
+            </div>
+            <div class="stamp">Updated 21 Sep 2026, 09:26 AM<br>Open-high / open-low tolerance: 0.14%</div>
+        </header>
 
-    <section class="summary" aria-label="Dashboard summary">
-      <div class="metric"><div class="metric-label">Buy signals</div><div class="metric-value positive">{{ buy_rows|length }}</div><div class="metric-note">Open-low candidates</div></div>
-      <div class="metric"><div class="metric-label">Sell signals</div><div class="metric-value negative">{{ sell_rows|length }}</div><div class="metric-note">Open-high candidates</div></div>
-      <div class="metric"><div class="metric-label">GFS shortlist</div><div class="metric-value">{{ gfs_rows|length }}</div><div class="metric-note">Long-term momentum</div></div>
-      <div class="metric"><div class="metric-label">Updated</div><div class="metric-value">{{ updated_at|date:"H:i" }}</div><div class="metric-note">{{ updated_at|date:"d M Y" }}</div></div>
-    </section>
+        <section class="metrics" aria-label="Dashboard summary">
+            <div class="metric buy"><span class="metric-label">Buy signals</span><strong class="metric-value">46</strong></div>
+            <div class="metric sell"><span class="metric-label">Sell signals</span><strong class="metric-value">44</strong></div>
+            <div class="metric"><span class="metric-label">Intraday candidates</span><strong class="metric-value">90</strong></div>
+        </section>
 
-    {% for error in source_errors %}<div class="alert">{{ error }}</div>{% endfor %}
+        <section class="signal-grid" aria-label="Intraday signals">
+            <article class="panel buy">
+                <div class="section-heading"><h2>Open = low · Buy</h2><span class="section-note">Momentum from the open</span></div>
+                
+    <div class="table-wrap">
+        <table id="buy-table" class="data-table">
+            <thead>
+                <tr class="filter-row"><th><input aria-label="Filter Stock" data-filter-column="0" placeholder="Filter" oninput="filterTable('buy-table')"></th><th><input aria-label="Filter Success rate" data-filter-column="1" placeholder="Filter" oninput="filterTable('buy-table')"></th><th><input aria-label="Filter Open H/L gap" data-filter-column="2" placeholder="Filter" oninput="filterTable('buy-table')"></th><th><input aria-label="Filter Today change" data-filter-column="3" placeholder="Filter" oninput="filterTable('buy-table')"></th><th><input aria-label="Filter Market cap" data-filter-column="4" placeholder="Filter" oninput="filterTable('buy-table')"></th><th><input aria-label="Filter Price" data-filter-column="5" placeholder="Filter" oninput="filterTable('buy-table')"></th></tr>
+                <tr><th data-column="0" onclick="sortTable('buy-table', 0)">Stock <span class="sort-mark">↕</span></th><th data-column="1" onclick="sortTable('buy-table', 1)">Success rate <span class="sort-mark">↕</span></th><th data-column="2" onclick="sortTable('buy-table', 2)">Open H/L gap <span class="sort-mark">↕</span></th><th data-column="3" onclick="sortTable('buy-table', 3)">Today change <span class="sort-mark">↕</span></th><th data-column="4" onclick="sortTable('buy-table', 4)">Market cap <span class="sort-mark">↕</span></th><th data-column="5" onclick="sortTable('buy-table', 5)">Price <span class="sort-mark">↕</span></th></tr>
+            </thead>
+            <tbody><tr data-direction="BUY"><td class="symbol">AJANTPHARM</td><td data-value="60.86956521739131">60.87%</td><td data-value="0.0">0.00%</td><td data-value="0.01" class="change">0.01%</td><td data-value="443504558080">443,504,558,080</td><td data-value="3509.5">3,509.50</td></tr><tr data-direction="BUY"><td class="symbol">ALKEM</td><td data-value="55.55555555555556">55.56%</td><td data-value="0.0">0.00%</td><td data-value="0.02" class="change">0.02%</td><td data-value="621080412160">621,080,412,160</td><td data-value="5330.0">5,330.00</td></tr><tr data-direction="BUY"><td class="symbol">ANTHEM</td><td data-value="53.333333333333336">53.33%</td><td data-value="0.0">0.00%</td><td data-value="0.07" class="change">0.07%</td><td data-value="542081941504">542,081,941,504</td><td data-value="929.0">929.00</td></tr><tr data-direction="BUY"><td class="symbol">BANDHANBNK</td><td data-value="66.66666666666666">66.67%</td><td data-value="0.01">0.01%</td><td data-value="0.15" class="change">0.15%</td><td data-value="277997289472">277,997,289,472</td><td data-value="171.54">171.54</td></tr><tr data-direction="BUY"><td class="symbol">BHARTIHEXA</td><td data-value="69.56521739130434">69.57%</td><td data-value="0.03">0.03%</td><td data-value="0.27" class="change">0.27%</td><td data-value="766949982208">766,949,982,208</td><td data-value="1470.0">1,470.00</td></tr><tr data-direction="BUY"><td class="symbol">CANBK</td><td data-value="64.28571428571429">64.29%</td><td data-value="0.04">0.04%</td><td data-value="0.01" class="change">0.01%</td><td data-value="1132561563648">1,132,561,563,648</td><td data-value="123.22">123.22</td></tr><tr data-direction="BUY"><td class="symbol">GODIGIT</td><td data-value="59.25925925925925">59.26%</td><td data-value="0.13">0.13%</td><td data-value="0.83" class="change">0.83%</td><td data-value="234868981760">234,868,981,760</td><td data-value="255.15">255.15</td></tr><tr data-direction="BUY"><td class="symbol">GROWW</td><td data-value="54.54545454545454">54.55%</td><td data-value="0.0">0.00%</td><td data-value="0.11" class="change">0.11%</td><td data-value="1198689353728">1,198,689,353,728</td><td data-value="187.13">187.13</td></tr><tr data-direction="BUY"><td class="symbol">HDFCBANK</td><td data-value="52.38095238095239">52.38%</td><td data-value="0.02">0.02%</td><td data-value="0.14" class="change">0.14%</td><td data-value="10694273531904">10,694,273,531,904</td><td data-value="716.1">716.10</td></tr><tr data-direction="BUY"><td class="symbol">HDFCLIFE</td><td data-value="53.84615384615385">53.85%</td><td data-value="0.01">0.01%</td><td data-value="0.26" class="change">0.26%</td><td data-value="1124469833728">1,124,469,833,728</td><td data-value="557.0">557.00</td></tr><tr data-direction="BUY"><td class="symbol">HINDUNILVR</td><td data-value="60.0">60.00%</td><td data-value="0.03">0.03%</td><td data-value="0.04" class="change">0.04%</td><td data-value="4589221838848">4,589,221,838,848</td><td data-value="1949.0">1,949.00</td></tr><tr data-direction="BUY"><td class="symbol">HUDCO</td><td data-value="60.0">60.00%</td><td data-value="0.09">0.09%</td><td data-value="0.02" class="change">0.02%</td><td data-value="354916827136">354,916,827,136</td><td data-value="169.65">169.65</td></tr><tr data-direction="BUY"><td class="symbol">ICICIGI</td><td data-value="52.38095238095239">52.38%</td><td data-value="0.01">0.01%</td><td data-value="0.21" class="change">0.21%</td><td data-value="734559862784">734,559,862,784</td><td data-value="1477.2">1,477.20</td></tr><tr data-direction="BUY"><td class="symbol">IKS</td><td data-value="59.09090909090909">59.09%</td><td data-value="0.03">0.03%</td><td data-value="0.08" class="change">0.08%</td><td data-value="301258833920">301,258,833,920</td><td data-value="1721.0">1,721.00</td></tr><tr data-direction="BUY"><td class="symbol">HAL</td><td data-value="56.25">56.25%</td><td data-value="0.03">0.03%</td><td data-value="0.05" class="change">0.05%</td><td data-value="3361530445824">3,361,530,445,824</td><td data-value="4777.4">4,777.40</td></tr><tr data-direction="BUY"><td class="symbol">JSL</td><td data-value="52.94117647058824">52.94%</td><td data-value="0.03">0.03%</td><td data-value="0.01" class="change">0.01%</td><td data-value="605767925760">605,767,925,760</td><td data-value="723.0">723.00</td></tr><tr data-direction="BUY"><td class="symbol">JSWSTEEL</td><td data-value="55.55555555555556">55.56%</td><td data-value="0.0">0.00%</td><td data-value="0.05" class="change">0.05%</td><td data-value="3175224442880">3,175,224,442,880</td><td data-value="1253.3">1,253.30</td></tr><tr data-direction="BUY"><td class="symbol">KALYANKJIL</td><td data-value="60.0">60.00%</td><td data-value="0.06">0.06%</td><td data-value="0.03" class="change">0.03%</td><td data-value="628738752512">628,738,752,512</td><td data-value="581.25">581.25</td></tr><tr data-direction="BUY"><td class="symbol">KIMS</td><td data-value="55.55555555555556">55.56%</td><td data-value="0.0">0.00%</td><td data-value="0.02" class="change">0.02%</td><td data-value="309547466752">309,547,466,752</td><td data-value="798.0">798.00</td></tr><tr data-direction="BUY"><td class="symbol">LTF</td><td data-value="57.14285714285714">57.14%</td><td data-value="0.02">0.02%</td><td data-value="0.03" class="change">0.03%</td><td data-value="781230145536">781,230,145,536</td><td data-value="302.2">302.20</td></tr><tr data-direction="BUY"><td class="symbol">LTTS</td><td data-value="62.5">62.50%</td><td data-value="0.0">0.00%</td><td data-value="0.07" class="change">0.07%</td><td data-value="357322194944">357,322,194,944</td><td data-value="3330.0">3,330.00</td></tr><tr data-direction="BUY"><td class="symbol">MANKIND</td><td data-value="52.38095238095239">52.38%</td><td data-value="0.02">0.02%</td><td data-value="0.23" class="change">0.23%</td><td data-value="947855884288">947,855,884,288</td><td data-value="2300.1">2,300.10</td></tr><tr data-direction="BUY"><td class="symbol">MARICO</td><td data-value="72.22222222222221">72.22%</td><td data-value="0.0">0.00%</td><td data-value="0.24" class="change">0.24%</td><td data-value="1059084435456">1,059,084,435,456</td><td data-value="822.4">822.40</td></tr><tr data-direction="BUY"><td class="symbol">OBEROIRLTY</td><td data-value="64.28571428571429">64.29%</td><td data-value="0.11">0.11%</td><td data-value="0.01" class="change">0.01%</td><td data-value="663828561920">663,828,561,920</td><td data-value="1740.7">1,740.70</td></tr><tr data-direction="BUY"><td class="symbol">ONGC</td><td data-value="71.42857142857143">71.43%</td><td data-value="0.02">0.02%</td><td data-value="0.0" class="change">0.00%</td><td data-value="2979261841408">2,979,261,841,408</td><td data-value="232.15">232.15</td></tr><tr data-direction="BUY"><td class="symbol">PINELABS</td><td data-value="54.54545454545454">54.55%</td><td data-value="0.01">0.01%</td><td data-value="0.09" class="change">0.09%</td><td data-value="202490560512">202,490,560,512</td><td data-value="183.85">183.85</td></tr><tr data-direction="BUY"><td class="symbol">PNBHOUSING</td><td data-value="59.09090909090909">59.09%</td><td data-value="0.13">0.13%</td><td data-value="0.02" class="change">0.02%</td><td data-value="301802291200">301,802,291,200</td><td data-value="1106.3">1,106.30</td></tr><tr data-direction="BUY"><td class="symbol">POLICYBZR</td><td data-value="61.53846153846154">61.54%</td><td data-value="0.02">0.02%</td><td data-value="0.12" class="change">0.12%</td><td data-value="832322469888">832,322,469,888</td><td data-value="1758.0">1,758.00</td></tr><tr data-direction="BUY"><td class="symbol">POWERINDIA</td><td data-value="70.58823529411765">70.59%</td><td data-value="0.08">0.08%</td><td data-value="0.11" class="change">0.11%</td><td data-value="1392663461888">1,392,663,461,888</td><td data-value="31200.0">31,200.00</td></tr><tr data-direction="BUY"><td class="symbol">RBLBANK</td><td data-value="65.0">65.00%</td><td data-value="0.01">0.01%</td><td data-value="0.04" class="change">0.04%</td><td data-value="647749828608">647,749,828,608</td><td data-value="404.5">404.50</td></tr><tr data-direction="BUY"><td class="symbol">SBIN</td><td data-value="66.66666666666666">66.67%</td><td data-value="0.0">0.00%</td><td data-value="0.03" class="change">0.03%</td><td data-value="9334000975872">9,334,000,975,872</td><td data-value="986.5">986.50</td></tr><tr data-direction="BUY"><td class="symbol">SCHNEIDER</td><td data-value="61.53846153846154">61.54%</td><td data-value="0.0">0.00%</td><td data-value="0.14" class="change">0.14%</td><td data-value="290057093120">290,057,093,120</td><td data-value="1202.0">1,202.00</td></tr><tr data-direction="BUY"><td class="symbol">SHREECEM</td><td data-value="73.33333333333333">73.33%</td><td data-value="0.11">0.11%</td><td data-value="0.07" class="change">0.07%</td><td data-value="834367324160">834,367,324,160</td><td data-value="21900.0">21,900.00</td></tr><tr data-direction="BUY"><td class="symbol">SHRIRAMFIN</td><td data-value="52.63157894736842">52.63%</td><td data-value="0.07">0.07%</td><td data-value="0.11" class="change">0.11%</td><td data-value="2427572977664">2,427,572,977,664</td><td data-value="996.0">996.00</td></tr><tr data-direction="BUY"><td class="symbol">SJVN</td><td data-value="70.58823529411765">70.59%</td><td data-value="0.03">0.03%</td><td data-value="0.05" class="change">0.05%</td><td data-value="264082210816">264,082,210,816</td><td data-value="64.7">64.70</td></tr><tr data-direction="BUY"><td class="symbol">SWIGGY</td><td data-value="61.53846153846154">61.54%</td><td data-value="0.02">0.02%</td><td data-value="0.16" class="change">0.16%</td><td data-value="719714516992">719,714,516,992</td><td data-value="276.6">276.60</td></tr><tr data-direction="BUY"><td class="symbol">TIINDIA</td><td data-value="58.333333333333336">58.33%</td><td data-value="0.02">0.02%</td><td data-value="0.12" class="change">0.12%</td><td data-value="513431207936">513,431,207,936</td><td data-value="2601.5">2,601.50</td></tr><tr data-direction="BUY"><td class="symbol">TITAN</td><td data-value="62.5">62.50%</td><td data-value="0.0">0.00%</td><td data-value="0.16" class="change">0.16%</td><td data-value="4425470443520">4,425,470,443,520</td><td data-value="4844.5">4,844.50</td></tr><tr data-direction="BUY"><td class="symbol">TMPV</td><td data-value="53.84615384615385">53.85%</td><td data-value="0.05">0.05%</td><td data-value="0.08" class="change">0.08%</td><td data-value="1113153994752">1,113,153,994,752</td><td data-value="314.8">314.80</td></tr><tr data-direction="BUY"><td class="symbol">TORNTPHARM</td><td data-value="60.0">60.00%</td><td data-value="0.04">0.04%</td><td data-value="0.05" class="change">0.05%</td><td data-value="1882820968448">1,882,820,968,448</td><td data-value="4892.5">4,892.50</td></tr><tr data-direction="BUY"><td class="symbol">UNITDSPR</td><td data-value="56.52173913043478">56.52%</td><td data-value="0.01">0.01%</td><td data-value="0.23" class="change">0.23%</td><td data-value="1004373409792">1,004,373,409,792</td><td data-value="1390.0">1,390.00</td></tr><tr data-direction="BUY"><td class="symbol">UPL</td><td data-value="53.84615384615385">53.85%</td><td data-value="0.07">0.07%</td><td data-value="0.08" class="change">0.08%</td><td data-value="484897292288">484,897,292,288</td><td data-value="557.5">557.50</td></tr><tr data-direction="BUY"><td class="symbol">VMM</td><td data-value="62.5">62.50%</td><td data-value="0.11">0.11%</td><td data-value="0.09" class="change">0.09%</td><td data-value="483987587072">483,987,587,072</td><td data-value="101.18">101.18</td></tr><tr data-direction="BUY"><td class="symbol">CHOLAHLDNG</td><td data-value="55.55555555555556">55.56%</td><td data-value="0.0">0.00%</td><td data-value="0.04" class="change">0.04%</td><td data-value="284670623744">284,670,623,744</td><td data-value="1490.0">1,490.00</td></tr><tr data-direction="BUY"><td class="symbol">ICICIPRULI</td><td data-value="52.63157894736842">52.63%</td><td data-value="0.08">0.08%</td><td data-value="0.16" class="change">0.16%</td><td data-value="664095490048">664,095,490,048</td><td data-value="491.15">491.15</td></tr><tr data-direction="BUY"><td class="symbol">IREDA</td><td data-value="55.55555555555556">55.56%</td><td data-value="0.07">0.07%</td><td data-value="0.06" class="change">0.06%</td><td data-value="315532869632">315,532,869,632</td><td data-value="108.99">108.99</td></tr></tbody>
+        </table>
+    </div>
+    
+            </article>
+            <article class="panel sell">
+                <div class="section-heading"><h2>Open = high · Sell</h2><span class="section-note">Weakness from the open</span></div>
+                
+    <div class="table-wrap">
+        <table id="sell-table" class="data-table">
+            <thead>
+                <tr class="filter-row"><th><input aria-label="Filter Stock" data-filter-column="0" placeholder="Filter" oninput="filterTable('sell-table')"></th><th><input aria-label="Filter Success rate" data-filter-column="1" placeholder="Filter" oninput="filterTable('sell-table')"></th><th><input aria-label="Filter Open H/L gap" data-filter-column="2" placeholder="Filter" oninput="filterTable('sell-table')"></th><th><input aria-label="Filter Today change" data-filter-column="3" placeholder="Filter" oninput="filterTable('sell-table')"></th><th><input aria-label="Filter Market cap" data-filter-column="4" placeholder="Filter" oninput="filterTable('sell-table')"></th><th><input aria-label="Filter Price" data-filter-column="5" placeholder="Filter" oninput="filterTable('sell-table')"></th></tr>
+                <tr><th data-column="0" onclick="sortTable('sell-table', 0)">Stock <span class="sort-mark">↕</span></th><th data-column="1" onclick="sortTable('sell-table', 1)">Success rate <span class="sort-mark">↕</span></th><th data-column="2" onclick="sortTable('sell-table', 2)">Open H/L gap <span class="sort-mark">↕</span></th><th data-column="3" onclick="sortTable('sell-table', 3)">Today change <span class="sort-mark">↕</span></th><th data-column="4" onclick="sortTable('sell-table', 4)">Market cap <span class="sort-mark">↕</span></th><th data-column="5" onclick="sortTable('sell-table', 5)">Price <span class="sort-mark">↕</span></th></tr>
+            </thead>
+            <tbody><tr data-direction="SELL"><td class="symbol">AADHARHFC</td><td data-value="52.38095238095239">52.38%</td><td data-value="0.04">0.04%</td><td data-value="-0.06" class="change">-0.06%</td><td data-value="210536431616">210,536,431,616</td><td data-value="470.0">470.00</td></tr><tr data-direction="SELL"><td class="symbol">APARINDS</td><td data-value="62.5">62.50%</td><td data-value="0.07">0.07%</td><td data-value="-0.02" class="change">-0.02%</td><td data-value="731007221760">731,007,221,760</td><td data-value="17737.0">17,737.00</td></tr><tr data-direction="SELL"><td class="symbol">APOLLOHOSP</td><td data-value="54.54545454545454">54.55%</td><td data-value="0.0">0.00%</td><td data-value="-0.05" class="change">-0.05%</td><td data-value="1283493724160">1,283,493,724,160</td><td data-value="8799.0">8,799.00</td></tr><tr data-direction="SELL"><td class="symbol">ASAHIINDIA</td><td data-value="54.54545454545454">54.55%</td><td data-value="0.07">0.07%</td><td data-value="-0.13" class="change">-0.13%</td><td data-value="242384781312">242,384,781,312</td><td data-value="951.0">951.00</td></tr><tr data-direction="SELL"><td class="symbol">AUBANK</td><td data-value="55.55555555555556">55.56%</td><td data-value="0.02">0.02%</td><td data-value="-0.05" class="change">-0.05%</td><td data-value="801725153280">801,725,153,280</td><td data-value="1037.0">1,037.00</td></tr><tr data-direction="SELL"><td class="symbol">BAJAJHFL</td><td data-value="57.14285714285714">57.14%</td><td data-value="0.0">0.00%</td><td data-value="-0.08" class="change">-0.08%</td><td data-value="691278970880">691,278,970,880</td><td data-value="82.71">82.71</td></tr><tr data-direction="SELL"><td class="symbol">BANKBARODA</td><td data-value="57.14285714285714">57.14%</td><td data-value="0.02">0.02%</td><td data-value="-0.04" class="change">-0.04%</td><td data-value="1219510665216">1,219,510,665,216</td><td data-value="232.51">232.51</td></tr><tr data-direction="SELL"><td class="symbol">BEL</td><td data-value="77.77777777777779">77.78%</td><td data-value="0.0">0.00%</td><td data-value="-0.05" class="change">-0.05%</td><td data-value="2983851982848">2,983,851,982,848</td><td data-value="394.05">394.05</td></tr><tr data-direction="SELL"><td class="symbol">BELRISE</td><td data-value="55.55555555555556">55.56%</td><td data-value="0.0">0.00%</td><td data-value="-0.02" class="change">-0.02%</td><td data-value="221352050688">221,352,050,688</td><td data-value="229.0">229.00</td></tr><tr data-direction="SELL"><td class="symbol">BHARTIARTL</td><td data-value="70.0">70.00%</td><td data-value="0.0">0.00%</td><td data-value="-0.06" class="change">-0.06%</td><td data-value="11366211518464">11,366,211,518,464</td><td data-value="1835.7">1,835.70</td></tr><tr data-direction="SELL"><td class="symbol">BHEL</td><td data-value="62.5">62.50%</td><td data-value="0.0">0.00%</td><td data-value="-0.07" class="change">-0.07%</td><td data-value="1481617965056">1,481,617,965,056</td><td data-value="427.8">427.80</td></tr><tr data-direction="SELL"><td class="symbol">BOSCHLTD</td><td data-value="61.111111111111114">61.11%</td><td data-value="0.07">0.07%</td><td data-value="-0.03" class="change">-0.03%</td><td data-value="1429823422464">1,429,823,422,464</td><td data-value="47735.0">47,735.00</td></tr><tr data-direction="SELL"><td class="symbol">BSE</td><td data-value="57.14285714285714">57.14%</td><td data-value="0.06">0.06%</td><td data-value="-0.03" class="change">-0.03%</td><td data-value="1336448909312">1,336,448,909,312</td><td data-value="3250.0">3,250.00</td></tr><tr data-direction="SELL"><td class="symbol">CGPOWER</td><td data-value="54.54545454545454">54.55%</td><td data-value="0.01">0.01%</td><td data-value="-0.04" class="change">-0.04%</td><td data-value="1443112288256">1,443,112,288,256</td><td data-value="880.5">880.50</td></tr><tr data-direction="SELL"><td class="symbol">COALINDIA</td><td data-value="53.84615384615385">53.85%</td><td data-value="0.0">0.00%</td><td data-value="-0.02" class="change">-0.02%</td><td data-value="2671542796288">2,671,542,796,288</td><td data-value="417.45">417.45</td></tr><tr data-direction="SELL"><td class="symbol">COLPAL</td><td data-value="62.5">62.50%</td><td data-value="0.01">0.01%</td><td data-value="-0.06" class="change">-0.06%</td><td data-value="489057353728">489,057,353,728</td><td data-value="1846.2">1,846.20</td></tr><tr data-direction="SELL"><td class="symbol">CUMMINSIND</td><td data-value="58.82352941176471">58.82%</td><td data-value="0.04">0.04%</td><td data-value="-0.16" class="change">-0.16%</td><td data-value="1420234194944">1,420,234,194,944</td><td data-value="5020.5">5,020.50</td></tr><tr data-direction="SELL"><td class="symbol">DATAPATTNS</td><td data-value="58.333333333333336">58.33%</td><td data-value="0.0">0.00%</td><td data-value="-0.1" class="change">-0.10%</td><td data-value="274881282048">274,881,282,048</td><td data-value="4410.9">4,410.90</td></tr><tr data-direction="SELL"><td class="symbol">DEEPAKNTR</td><td data-value="52.94117647058824">52.94%</td><td data-value="0.0">0.00%</td><td data-value="-0.36" class="change">-0.36%</td><td data-value="223207211008">223,207,211,008</td><td data-value="1604.0">1,604.00</td></tr><tr data-direction="SELL"><td class="symbol">FINCABLES</td><td data-value="62.5">62.50%</td><td data-value="0.0">0.00%</td><td data-value="-0.21" class="change">-0.21%</td><td data-value="206942224384">206,942,224,384</td><td data-value="1389.0">1,389.00</td></tr><tr data-direction="SELL"><td class="symbol">GLAND</td><td data-value="66.66666666666666">66.67%</td><td data-value="0.14">0.14%</td><td data-value="-0.04" class="change">-0.04%</td><td data-value="487377469440">487,377,469,440</td><td data-value="2900.0">2,900.00</td></tr><tr data-direction="SELL"><td class="symbol">GRINDWELL</td><td data-value="55.55555555555556">55.56%</td><td data-value="0.0">0.00%</td><td data-value="-0.41" class="change">-0.41%</td><td data-value="209736908800">209,736,908,800</td><td data-value="1857.0">1,857.00</td></tr><tr data-direction="SELL"><td class="symbol">GRSE</td><td data-value="63.63636363636363">63.64%</td><td data-value="0.03">0.03%</td><td data-value="-0.04" class="change">-0.04%</td><td data-value="286620581888">286,620,581,888</td><td data-value="2334.5">2,334.50</td></tr><tr data-direction="SELL"><td class="symbol">HBLENGINE</td><td data-value="52.94117647058824">52.94%</td><td data-value="0.04">0.04%</td><td data-value="-0.04" class="change">-0.04%</td><td data-value="210127618048">210,127,618,048</td><td data-value="758.0">758.00</td></tr><tr data-direction="SELL"><td class="symbol">HINDALCO</td><td data-value="61.53846153846154">61.54%</td><td data-value="0.06">0.06%</td><td data-value="-0.04" class="change">-0.04%</td><td data-value="2260682145792">2,260,682,145,792</td><td data-value="984.2">984.20</td></tr><tr data-direction="SELL"><td class="symbol">HINDZINC</td><td data-value="75.0">75.00%</td><td data-value="0.0">0.00%</td><td data-value="-0.09" class="change">-0.09%</td><td data-value="2542374486016">2,542,374,486,016</td><td data-value="573.5">573.50</td></tr><tr data-direction="SELL"><td class="symbol">ICICIAMC</td><td data-value="64.28571428571429">64.29%</td><td data-value="0.0">0.00%</td><td data-value="-0.08" class="change">-0.08%</td><td data-value="1469480042496">1,469,480,042,496</td><td data-value="3085.0">3,085.00</td></tr><tr data-direction="SELL"><td class="symbol">IOB</td><td data-value="55.00000000000001">55.00%</td><td data-value="0.0">0.00%</td><td data-value="-0.06" class="change">-0.06%</td><td data-value="636622929920">636,622,929,920</td><td data-value="32.1">32.10</td></tr><tr data-direction="SELL"><td class="symbol">ITCHOTELS</td><td data-value="60.0">60.00%</td><td data-value="0.03">0.03%</td><td data-value="-0.08" class="change">-0.08%</td><td data-value="325303009280">325,303,009,280</td><td data-value="154.45">154.45</td></tr><tr data-direction="SELL"><td class="symbol">KIRLOSENG</td><td data-value="52.94117647058824">52.94%</td><td data-value="0.06">0.06%</td><td data-value="-0.11" class="change">-0.11%</td><td data-value="331043110912">331,043,110,912</td><td data-value="2120.0">2,120.00</td></tr><tr data-direction="SELL"><td class="symbol">KOTAKBANK</td><td data-value="61.53846153846154">61.54%</td><td data-value="0.0">0.00%</td><td data-value="-0.02" class="change">-0.02%</td><td data-value="4122806321152">4,122,806,321,152</td><td data-value="417.0">417.00</td></tr><tr data-direction="SELL"><td class="symbol">LT</td><td data-value="53.84615384615385">53.85%</td><td data-value="0.02">0.02%</td><td data-value="-0.07" class="change">-0.07%</td><td data-value="5496998199296">5,496,998,199,296</td><td data-value="3854.5">3,854.50</td></tr><tr data-direction="SELL"><td class="symbol">LTM</td><td data-value="54.166666666666664">54.17%</td><td data-value="0.12">0.12%</td><td data-value="-0.0" class="change">-0.00%</td><td data-value="1300575289344">1,300,575,289,344</td><td data-value="4265.3">4,265.30</td></tr><tr data-direction="SELL"><td class="symbol">MAHABANK</td><td data-value="53.84615384615385">53.85%</td><td data-value="0.05">0.05%</td><td data-value="-0.05" class="change">-0.05%</td><td data-value="647782727680">647,782,727,680</td><td data-value="81.0">81.00</td></tr><tr data-direction="SELL"><td class="symbol">MANAPPURAM</td><td data-value="54.54545454545454">54.55%</td><td data-value="0.0">0.00%</td><td data-value="-0.35" class="change">-0.35%</td><td data-value="294575800320">294,575,800,320</td><td data-value="317.0">317.00</td></tr><tr data-direction="SELL"><td class="symbol">MCX</td><td data-value="100.0">100.00%</td><td data-value="0.02">0.02%</td><td data-value="-0.07" class="change">-0.07%</td><td data-value="846946566144">846,946,566,144</td><td data-value="3262.9">3,262.90</td></tr><tr data-direction="SELL"><td class="symbol">MILKYMIST</td><td data-value="66.66666666666666">66.67%</td><td data-value="0.03">0.03%</td><td data-value="-0.1" class="change">-0.10%</td><td data-value="204847628288">204,847,628,288</td><td data-value="275.0">275.00</td></tr><tr data-direction="SELL"><td class="symbol">PRESTIGE</td><td data-value="54.54545454545454">54.55%</td><td data-value="0.0">0.00%</td><td data-value="-0.05" class="change">-0.05%</td><td data-value="665176702976">665,176,702,976</td><td data-value="1445.5">1,445.50</td></tr><tr data-direction="SELL"><td class="symbol">SAILIFE</td><td data-value="63.63636363636363">63.64%</td><td data-value="0.04">0.04%</td><td data-value="-0.03" class="change">-0.03%</td><td data-value="355356737536">355,356,737,536</td><td data-value="1543.3">1,543.30</td></tr><tr data-direction="SELL"><td class="symbol">SBICARD</td><td data-value="61.111111111111114">61.11%</td><td data-value="0.0">0.00%</td><td data-value="-0.01" class="change">-0.01%</td><td data-value="633937068032">633,937,068,032</td><td data-value="636.0">636.00</td></tr><tr data-direction="SELL"><td class="symbol">SHYAMMETL</td><td data-value="53.333333333333336">53.33%</td><td data-value="0.0">0.00%</td><td data-value="-0.05" class="change">-0.05%</td><td data-value="300453527552">300,453,527,552</td><td data-value="1078.5">1,078.50</td></tr><tr data-direction="SELL"><td class="symbol">SUMICHEM</td><td data-value="53.333333333333336">53.33%</td><td data-value="0.0">0.00%</td><td data-value="-0.04" class="change">-0.04%</td><td data-value="240713023488">240,713,023,488</td><td data-value="457.0">457.00</td></tr><tr data-direction="SELL"><td class="symbol">TATAINVEST</td><td data-value="52.17391304347826">52.17%</td><td data-value="0.04">0.04%</td><td data-value="-0.04" class="change">-0.04%</td><td data-value="312071782400">312,071,782,400</td><td data-value="718.95">718.95</td></tr><tr data-direction="SELL"><td class="symbol">NMDC</td><td data-value="55.55555555555556">55.56%</td><td data-value="0.1">0.10%</td><td data-value="-0.02" class="change">-0.02%</td><td data-value="748359516160">748,359,516,160</td><td data-value="80.9">80.90</td></tr></tbody>
+        </table>
+    </div>
+    
+            </article>
+        </section>
 
-    <section class="section">
-      <div class="section-heading"><h2>Open / high-low signals</h2><p>0.14% opening-gap tolerance · 90-day success history</p></div>
-      <div class="signal-grid">
-        <article class="panel buy"><div class="panel-head"><h3>Open = low · bullish watch</h3><span class="badge">BUY · {{ buy_rows|length }}</span></div><div class="table-scroll">
-          {% if buy_rows %}<table class="data-table"><thead><tr><th>Stock</th><th>Success</th><th>Gap</th><th>Change</th><th>Price</th></tr></thead><tbody>{% for row in buy_rows %}<tr><td class="symbol">{{ row.symbol }}</td><td>{{ row.success_rate|floatformat:1 }}%</td><td>{{ row.open_gap|floatformat:2 }}%</td><td class="positive">{{ row.change|floatformat:2 }}%</td><td>{{ row.price|floatformat:2 }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">No BUY candidates returned.</div>{% endif %}
-        </div></article>
-        <article class="panel sell"><div class="panel-head"><h3>Open = high · bearish watch</h3><span class="badge">SELL · {{ sell_rows|length }}</span></div><div class="table-scroll">
-          {% if sell_rows %}<table class="data-table"><thead><tr><th>Stock</th><th>Success</th><th>Gap</th><th>Change</th><th>Price</th></tr></thead><tbody>{% for row in sell_rows %}<tr><td class="symbol">{{ row.symbol }}</td><td>{{ row.success_rate|floatformat:1 }}%</td><td>{{ row.open_gap|floatformat:2 }}%</td><td class="negative">{{ row.change|floatformat:2 }}%</td><td>{{ row.price|floatformat:2 }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">No SELL candidates returned.</div>{% endif %}
-        </div></article>
-      </div>
-    </section>
+        <!-- GFS section intentionally disabled; restore it with gfs_table(gfs_rows) when ready. -->
 
-    <section class="section">
-      <div class="section-heading"><h2>GFS stocks</h2><p>Monthly RSI &gt; 60 · Weekly RSI &gt; 60 · Daily RSI &lt; 65</p></div>
-      <article class="panel gfs-panel"><div style="padding:14px 17px"><input class="filter" type="search" placeholder="Filter GFS stocks by symbol or value" oninput="filterTable(this)"></div><div class="table-scroll"><table class="data-table" id="gfsTable"><thead><tr><th>Symbol</th><th>Monthly RSI</th><th>Weekly RSI</th><th>Daily RSI</th><th>Weekly ATR</th><th>Monthly ATR</th><th>Weekly volume</th><th>Last price</th><th>7D volume</th><th>EMA 14 volume</th></tr></thead><tbody>{% for row in gfs_rows %}<tr><td class="symbol">{{ row.symbol }}</td><td class="rsi">{{ row.monthly_rsi_14|floatformat:2 }}</td><td class="rsi">{{ row.weekly_rsi_14|floatformat:2 }}</td><td>{{ row.daily_rsi_14|floatformat:2 }}</td><td>{{ row.weekly_atr|floatformat:2 }}</td><td>{{ row.monthly_atr|floatformat:2 }}</td><td>{{ row.weekly_volume|floatformat:0 }}</td><td>{{ row.last_price|floatformat:2 }}</td><td>{{ row.daily_volume_7d|floatformat:0 }}</td><td>{{ row.daily_volume_ema_14|floatformat:0 }}</td></tr>{% empty %}<tr><td colspan="10" class="empty">No GFS stocks returned.</td></tr>{% endfor %}</tbody></table></div></article>
-    </section>
+        <section class="panel">
+            <div class="section-heading"><h2>Additional strategy tables</h2><span class="section-note">Reserved dashboard space</span></div>
+            <div class="future-grid">
+                <div class="future-slot"><strong>BTST candidates</strong><span>Reserved for the next signal source.</span></div>
+                <div class="future-slot"><strong>Sector strength</strong><span>Reserved for sector and industry rankings.</span></div>
+                <div class="future-slot"><strong>Risk watch</strong><span>Reserved for volatility, liquidity, and event alerts.</span></div>
+            </div>
+        </section>
 
-    <section class="section"><div class="section-heading"><h2>More lenses</h2><p>Reserved for additional trading tables</p></div><div class="future-grid"><div class="future"><strong>Volume breakouts</strong><span>Add a volume expansion table here.</span></div><div class="future"><strong>Options activity</strong><span>Add an options or derivatives table here.</span></div><div class="future"><strong>Sector strength</strong><span>Add sector rotation signals here.</span></div></div></section>
-  </main>
-  <script>
-    function filterTable(input) {
-      const query = input.value.trim().toUpperCase();
-      document.querySelectorAll("#gfsTable tbody tr").forEach((row) => {
-        row.style.display = row.textContent.toUpperCase().includes(query) ? "" : "none";
-      });
-    }
-  </script>
+        <footer>Generated by dashboard_HTML.py · Data is for research and decision support.</footer>
+    </main>
+    <script>
+        function numericValue(text) {
+            const value = String(text || '').replace(/[,%$\s]/g, '');
+            const number = Number.parseFloat(value);
+            return Number.isFinite(number) ? number : null;
+        }
+
+        function matches(text, term) {
+            const wanted = String(term || '').trim().toLowerCase();
+            if (!wanted) return true;
+            const number = numericValue(text);
+            const range = wanted.match(/^(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)$/);
+            if (range && number !== null) return number >= Math.min(Number(range[1]), Number(range[2])) && number <= Math.max(Number(range[1]), Number(range[2]));
+            const operator = wanted.match(/^(>=|<=|>|<)\\s*(-?\d+(?:\.\d+)?)$/);
+            if (operator && number !== null) {
+                const limit = Number(operator[2]);
+                return operator[1] === '>=' ? number >= limit : operator[1] === '<=' ? number <= limit : operator[1] === '>' ? number > limit : number < limit;
+            }
+            return String(text || '').toLowerCase().includes(wanted);
+        }
+
+        function filterTable(tableId) {
+            const table = document.getElementById(tableId);
+            const filters = table.querySelectorAll('[data-filter-column]');
+            table.querySelectorAll('tbody tr:not(.empty-row)').forEach(row => {
+                row.style.display = Array.from(filters).every(input => matches(row.cells[input.dataset.filterColumn].innerText, input.value)) ? '' : 'none';
+            });
+        }
+
+        function sortTable(tableId, column) {
+            const table = document.getElementById(tableId);
+            const body = table.tBodies[0];
+            const rows = Array.from(body.querySelectorAll('tr:not(.empty-row)'));
+            const descending = table.dataset.sortColumn == column && table.dataset.sortDirection === 'asc';
+            rows.sort((left, right) => {
+                const a = numericValue(left.cells[column].dataset.value || left.cells[column].innerText);
+                const b = numericValue(right.cells[column].dataset.value || right.cells[column].innerText);
+                const result = a !== null && b !== null ? a - b : left.cells[column].innerText.localeCompare(right.cells[column].innerText);
+                return descending ? -result : result;
+            });
+            rows.forEach(row => body.appendChild(row));
+            table.dataset.sortColumn = column;
+            table.dataset.sortDirection = descending ? 'desc' : 'asc';
+        }
+    </script>
 </body>
 </html>

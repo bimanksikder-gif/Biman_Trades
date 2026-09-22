@@ -41,3 +41,6 @@ Gainers_Loosers_Daily_Postgres.py
 # Up/insert that data to Tables -  MOVERS_VOLUME_EOD and MOVERS_PRICE_EOD
 # If time is between 900 and 1600 then tablename - MOVERS_VOLUME_INTRADAY and MOVERS_PRICE_INTRADAY
 # Do execute this AFTER 1600, AT 9:08am, anytime during trading window  - EVERYDAY
+
+
+python Trades\jobs_to_schedule.py
